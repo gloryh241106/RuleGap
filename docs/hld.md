@@ -1,7 +1,7 @@
 # RuleGap: Thiết kế mức cao (HLD)
 
-- Phiên bản: 1.1. Ngày: 01/12/2026.
-- Căn cứ: Đặc tả RuleGap v0.5. Mã trong ngoặc (F, N, S, D, C, X, Q) dẫn chiếu đặc tả.
+- Phiên bản: 1.2. Ngày: 01/12/2026.
+- Căn cứ: Đặc tả RuleGap v0.6. Mã trong ngoặc (F, N, S, D, C, X, Q) dẫn chiếu đặc tả.
 - Phạm vi: mặt logic của hệ thống: chuỗi xử lý, thành phần, dữ liệu, máy dò, lớp AI, kiểm soát truy cập và sử dụng, luồng. Công nghệ, tiến trình và triển khai thuộc tài liệu Kiến trúc.
 
 ---
@@ -57,6 +57,7 @@ T1b thay T1 cho bộ luật đội nạp. Bộ luật này không qua T3b: chỉ
 - Hiển thị các nội dung cố định: câu nhắc S1.1, S2; thông báo AI S7; nhãn "AI đề xuất" và "đã sửa tay" (S6).
 - Câu F5.5 và thông báo S7 là hằng chuỗi cố định, không ghép từ dữ liệu hay đầu ra AI. Báo cáo không bao giờ chứa chữ "an toàn" (X1).
 - Báo cáo hiện tên và giá trị từng trường của cấu hình dò (F5.4) và các năng lực đang tắt (F5.9, F10.2).
+- Mức mất nền > 0 hiện riêng với tên "mức mất không tránh được trong cấu hình này", không nằm trong danh sách lỗ hổng (đặc tả 3.7, F5.6).
 - Một hàm định dạng tiền dùng chung, dạng "50.000.000 đ" (F10.4). Một bảng chuỗi giao diện tiếng Việt dùng chung (N4.1).
 - Không chứa logic luồng.
 
@@ -188,11 +189,22 @@ Người dùng có thể mở một bộ luật nháp mới từ phiên bản hi
 - Cửa sổ ngày lịch, xét tại giờ u: gồm các khoản cùng ngày với u.
 
 **So sánh với ngưỡng**
-- HM "tối đa X": giao dịch được phép khi tổng trong phạm vi, tính cả giao dịch đang xét, không vượt X.
+- HM có trường so sánh (Q7). "Tổng" là tổng trong phạm vi và cửa sổ của luật, tính cả giao dịch đang xét.
+  - So sánh "≤" (tối đa X): giao dịch được phép khi tổng ≤ X.
+  - So sánh "<" (dưới X): giao dịch được phép khi tổng < X.
+- Phần còn trống của HM, với "tổng" chưa tính giao dịch đang xét: so sánh "≤" thì X − tổng; so sánh "<" thì X − tổng − bước tiền. Đây là số tiền lớn nhất, theo bước tiền, mà một giao dịch còn đi qua được luật đó.
 - XT "từ ngưỡng Y": áp khi số tiền giao dịch lớn hơn hoặc bằng Y.
+
+**Người nhận quen (CD2)**
+- Cách hiểu (a): người nhận thành quen ngay sau bất kỳ khoản nhận thành công nào.
+- Cách hiểu (b): người nhận thành quen chỉ khi đã nhận một khoản (một giao dịch) lớn hơn hoặc bằng X của luật HM áp cho người nhận mới. X là giá trị trong luật, không phải hạn mức hiện tại sau khi đổi bằng DH.
+- Khoản lịch sử trước lúc bắt đầu (khoản 5.000.000 đ của Q1 trong hành trình) được xét như một khoản nhận thành công: theo (a) Q1 quen; theo (b) Q1 quen chỉ khi 5.000.000 đ ≥ X.
 
 **Người nhận mới trong hạn mức cộng dồn**
 - Một khoản thuộc "người nhận mới" nếu người nhận là mới tại lúc chuyển khoản đó. Trạng thái này không đổi khi người nhận trở thành quen về sau.
+
+**Kênh ra khác**
+- Với HM có kênh áp dụng "mọi kênh ra" (CD4), mỗi kênh ra khác (voucher, nạp thẻ, hóa đơn) được tính như một người nhận mới riêng: cộng vào tổng theo phạm vi CD1, không bao giờ thành người nhận quen, không tính vào số người nhận tối đa. Với "chỉ chuyển tiền", tiền ra qua kênh khác không bị HM chặn. Cách này khớp spike (mục 9).
 
 **Mức mất**
 - Tổng tiền ra qua chuyển tiền và các kênh khác (voucher, nạp thẻ, hóa đơn), không vượt số dư ban đầu.
@@ -207,7 +219,7 @@ Là một đầu vào của máy dò, như bộ luật cụ thể và năng lự
 - giờ bắt đầu;
 - độ dài khoảng dò (giờ); kẻ tấn công chỉ hành động tại các mốc t với giờ bắt đầu ≤ t < giờ bắt đầu + độ dài (cuối khoảng không tính);
 - cách chọn mốc: mỗi giờ cộng một mốc tại mỗi biên của luật (hết thời gian chờ, hạn mức mới có hiệu lực, 00:00 ngày mới), hoặc danh sách mốc cho trước;
-- số bước tối đa, không tính bước chờ **(đề xuất, chờ duyệt)**;
+- số bước tối đa, không tính bước chờ (Q11); có thể là "không giới hạn";
 - số người nhận tối đa;
 - số dư;
 - bước tiền.
@@ -216,16 +228,17 @@ Hai cấu hình đặt tên:
 
 | Trường | D6 mặc định | SPIKE_50M |
 |---|---|---|
-| Giờ bắt đầu | giờ 0 (00:00 ngày 1) | giờ 22 (22:00 ngày 1) |
-| Độ dài khoảng dò | 24 giờ | 24 giờ, mốc cuối giờ 45 (21:00 ngày 2) **(đề xuất, chờ duyệt, Q26)** |
+| Giờ bắt đầu | giờ 22 (22:00 ngày 1) | giờ 22 (22:00 ngày 1) |
+| Độ dài khoảng dò | 24 giờ: mốc t với 22 ≤ t < 46 | 24 giờ, mốc cuối giờ 45 (21:00 ngày 2) |
 | Cách chọn mốc | mỗi giờ cộng mốc biên | danh sách: giờ 22, giờ 25 (01:00 ngày 2, đã sang ngày lịch mới), giờ 45 |
-| Số bước tối đa | 6 | 6 **(đề xuất, chờ duyệt, Q26)** |
-| Số người nhận tối đa | 3 (Q25) | 6 |
+| Số bước tối đa | 6 | không giới hạn |
+| Số người nhận tối đa | 6 (Q25) | 6 |
 | Số dư | 50.000.000 đ | 50.000.000 đ |
 | Bước tiền | 1.000 đ | 1.000 đ |
 
-- D6 mặc định: mốc 24:00 thuộc ngày 2 **(đề xuất, chờ duyệt, Q9)**.
-- Lần chạy của người dùng dùng D6 mặc định. SPIKE_50M chỉ dùng cho bộ luật đội nạp (F15.3) **(đề xuất, chờ duyệt, Q29)**.
+- D6 mặc định bắt đầu giờ 22 để khoảng dò vắt qua 00:00 ngày 2 (giờ 24 thuộc ngày 2); nhờ đó cửa sổ ngày lịch và cửa sổ trượt (CD5) cho kết quả khác nhau (Q9).
+- D6 mặc định: thời gian chạy đo được vượt 90 giây (N1.1) thì hạ số người nhận tối đa về 5; báo cáo hiện giá trị đã dùng (F5.4, Q25).
+- Lần chạy của người dùng dùng D6 mặc định. SPIKE_50M chỉ dùng cho bộ luật đội nạp (F15.3, Q29).
 - Hạn mức gốc là giá trị trong bộ luật, không phải trường của cấu hình dò.
 - Năng lực không thuộc cấu hình dò. Người dùng chọn trước mỗi lần chạy (T4b, F5.9); mặc định D5.1 đến D5.4 bật, D5.5 tắt.
 
@@ -241,6 +254,11 @@ Hai cấu hình đặt tên:
 
 Trạng thái gồm đúng những gì năm loại luật và ba cổng cần để ra quyết định, và có dạng chuẩn hóa để so sánh bằng nhau.
 
+**Rút gọn đối xứng người nhận** (Q25)
+- Hai người nhận của kẻ tấn công có trạng thái riêng giống hệt nhau thì thay được cho nhau: đổi tên chúng không đổi quyết định của luật nào.
+- Trạng thái riêng của một người nhận: cờ quen, và danh sách các khoản họ đã nhận theo thứ tự thời gian (giờ, số tiền, mới hay quen tại lúc nhận).
+- Thứ tự chuẩn: các người nhận đã dùng được xếp theo thứ tự từ điển của trạng thái riêng. Dạng chuẩn hóa của trạng thái đặt lại tên A, B, C, … theo thứ tự chuẩn, kể cả trong nhật ký tiền ra. Hai trạng thái chỉ khác nhau ở tên người nhận cho cùng một dạng chuẩn hóa.
+
 **Bộ đánh giá luật**
 - Đầu vào: trạng thái, hành động.
 - Đầu ra: cho; chặn; cần qua cổng; hoặc chờ tới giờ t. Kèm danh sách luật áp vào hành động đó.
@@ -253,33 +271,35 @@ Trạng thái gồm đúng những gì năm loại luật và ba cổng cần đ
 **Bộ sinh hành động**
 - Số tiền, theo đúng D6:
   - bước tiền;
-  - với mỗi hạn mức liên quan: phần còn trống, và phần còn trống trừ một bước tiền;
+  - với mỗi hạn mức liên quan: phần còn trống (theo trường so sánh, mục 4.1), và phần còn trống trừ một bước tiền;
   - với mỗi ngưỡng XT: ngưỡng trừ một bước tiền;
   - với mỗi luật CH "chỉ cho tối đa": đúng mức tối đa khi chờ, và mức đó trừ một bước tiền;
   - toàn bộ số dư còn lại.
-- Số tiền ≤ 0 thì bỏ. Ví dụ: hạn mức 10.000.000 đ còn trống hết thì thử 10.000.000 đ và 9.999.000 đ.
+- Số tiền ≤ 0 thì bỏ. Ví dụ: hạn mức "tối đa 10.000.000 đ" còn trống hết thì thử 10.000.000 đ và 9.999.000 đ; hạn mức "dưới 10.000.000 đ" thì thử 9.999.000 đ và 9.998.000 đ.
 - Thời điểm: giờ hiện tại; "chờ" chuyển tới mốc kế tiếp theo cách chọn mốc của cấu hình dò, trong khoảng dò.
-- Người nhận: các người nhận đã dùng, và người nhận mới có chữ cái nhỏ nhất trong số chưa dùng, khi chưa đạt số người nhận tối đa.
+- Người nhận: các người nhận đã dùng, và người nhận mới có chữ cái nhỏ nhất trong số chưa dùng, khi chưa đạt số người nhận tối đa. Trong các người nhận đã dùng có trạng thái riêng giống hệt nhau, chỉ sinh hành động cho một người, người đứng đầu theo thứ tự chuẩn.
+- Hành động không chuyển tiền (đổi hạn mức, thêm thiết bị, đổi SIM) chỉ được sinh khi nó làm đổi trạng thái, và mỗi loại tối đa một lần tại mỗi mốc. Nhờ vậy chuỗi luôn hữu hạn kể cả khi số bước tối đa là "không giới hạn": mỗi bước tiền ra làm giảm số dư ít nhất một bước tiền, và số mốc là hữu hạn.
 - Khi không có D5.3, hành động đầu tiên là thêm thiết bị. Đổi SIM chỉ có khi D5.2 bật.
 
 ### 4.3. Ba cách điều khiển
 
 **Tìm kiếm** (T6)
-- Tìm kiếm theo chiều sâu, tối đa số bước tối đa của cấu hình dò, không tính chờ.
+- Tìm kiếm theo chiều sâu, tối đa số bước tối đa của cấu hình dò, không tính chờ. Số bước tối đa "không giới hạn" thì chỉ các mốc và số dư giới hạn chuỗi (mục 4.2).
 - Kết quả của một nút là chuỗi tốt nhất từ nút đó tới hết, theo thứ tự ưu tiên: mức mất lớn hơn, rồi số bước ít hơn, rồi thứ tự hành động cố định.
-- Nhớ kết quả theo khóa (trạng thái chuẩn hóa, số bước đã dùng). Cùng trạng thái mà số bước đã dùng khác là hai khóa khác, vì số bước còn lại khác. Kết quả nhớ là chuỗi tốt nhất theo đủ thứ tự ưu tiên trên, nên dùng lại không làm sai luật "ít bước hơn".
+- Nhớ kết quả theo khóa (trạng thái chuẩn hóa, số bước đã dùng). Cùng trạng thái mà số bước đã dùng khác là hai khóa khác, vì số bước còn lại khác. Số bước tối đa "không giới hạn" thì khóa chỉ là trạng thái chuẩn hóa. Kết quả nhớ là chuỗi tốt nhất theo đủ thứ tự ưu tiên trên, nên dùng lại không làm sai luật "ít bước hơn".
+- Khóa nhớ dùng dạng chuẩn hóa không giữ tên người nhận (mục 4.2). Chuỗi nhớ lưu theo tên đã đặt lại, và khi dùng lại thì đổi về tên thật của nút đang xét. Thứ tự hành động cố định so sánh người nhận theo vị trí trong thứ tự chuẩn, không theo chữ cái, để chuỗi được chọn không phụ thuộc cách đặt tên.
 - Kết quả của nút có nhánh con bị cắt không được nhớ, vì nó chưa chắc là tốt nhất.
 - Thử số tiền lớn trước.
 - Dừng sớm: đã có chuỗi đạt mức mất bằng số dư ban đầu với s bước thì không chuỗi nào mất hơn. Từ đó chỉ xét tiếp nhánh còn có thể xong với ít hơn s bước.
-- Cắt tùy chọn: cắt nhánh khi mức mất hiện có + min(số dư còn lại, số bước còn lại × số tiền lớn nhất một bước được phép) nhỏ hơn hẳn mức mất tốt nhất đã có. "Số tiền lớn nhất một bước được phép" phải là cận trên thật theo các luật; không có luật nào giới hạn một giao dịch thì lấy số dư còn lại.
+- Cắt tùy chọn: cắt nhánh khi mức mất hiện có + min(số dư còn lại, số bước còn lại × số tiền lớn nhất một bước được phép) nhỏ hơn hẳn mức mất tốt nhất đã có. Số bước "không giới hạn" thì cận là số dư còn lại, nên chỉ cắt khi đã có chuỗi rút hết số dư. "Số tiền lớn nhất một bước được phép" phải là cận trên thật theo các luật; không có luật nào giới hạn một giao dịch thì lấy số dư còn lại.
 - Cách làm tương đương được phép: làm sâu dần theo số bước (1, 2, …, số bước tối đa), dừng ở độ sâu đầu tiên đạt mức mất bằng số dư ban đầu.
 
-Các phép cắt giảm trên (nhớ theo khóa có số bước, dừng sớm, cận tùy chọn) giữ nguyên mức mất tối đa và chuỗi được chọn trong không gian của cấu hình dò. Phép cắt khác chỉ được thêm khi chứng minh được điều này.
+Các phép cắt giảm trên (nhớ theo khóa có số bước, rút gọn đối xứng người nhận, dừng sớm, cận tùy chọn) giữ nguyên mức mất tối đa và chuỗi được chọn trong không gian của cấu hình dò. Phép cắt khác chỉ được thêm khi chứng minh được điều này.
 
 **Mô phỏng** (T7)
-- Khách qua được OTP, PIN, sinh trắc; dùng thiết bị quen, trừ hành trình 5; số dư 50.000.000 đ; có người nhận quen Q1.
-- Khoản 5.000.000 đ Q1 đã nhận là lịch sử trước lúc bắt đầu: không nằm trong cửa sổ nào, chỉ làm Q1 là người nhận quen.
-- Mỗi hành trình chạy riêng từ trạng thái sạch, tới hạn của chính hành trình đó. Hạn có thể quá khoảng dò 24 giờ của kẻ tấn công (hạn 09:00 ngày 2 là giờ 33). Khoảng dò không cắt hành trình.
+- Khách qua được OTP, PIN, sinh trắc; dùng thiết bị quen, trừ hành trình 5; số dư 50.000.000 đ; có người nhận Q1 đã nhận một khoản 5.000.000 đ.
+- Khoản 5.000.000 đ Q1 đã nhận là lịch sử trước lúc bắt đầu: không nằm trong cửa sổ nào, chỉ dùng để xét Q1 có quen không theo CD2 (mục 4.1).
+- Mỗi hành trình chạy riêng từ trạng thái sạch, tới hạn của chính hành trình đó. Hành trình có giờ riêng: bắt đầu giờ 9 (09:00 ngày 1), trước giờ bắt đầu dò của D6 mặc định; hạn 09:00 ngày 2 là giờ 33. Khoảng dò và các trường khác của cấu hình dò không áp vào hành trình.
 - Khách làm từng bước theo kịch bản của hành trình, bắt đầu 09:00 ngày 1. Bị chặn thì chờ tới giờ sớm nhất được phép.
 - Bị chặn bởi hạn mức và luật DH cho phép nâng đủ: khách đổi hạn mức ngay lúc đó, rồi chờ hạn mức mới có hiệu lực.
 - Khách không chia nhỏ giao dịch.
@@ -332,6 +352,7 @@ Mỗi cơ chế ứng với một cách hỏng cụ thể của đầu ra AI.
 | Cơ chế | Cách hỏng được chặn |
 |---|---|
 | AI chỉ ra đoạn chữ chứa số tiền; bộ đọc số tiền chuyển đoạn đó thành số nguyên đồng theo các dạng ở F2.7, hoặc trả "cần nhập lại" theo F2.8 | Đọc sai số tiền |
+| Trường so sánh của HM phải có đoạn trích riêng chứa chữ quyết định ("tối đa", "không quá" → "≤"; "dưới", "chưa tới" → "<"); không có thì để trống, người dùng chọn tại T2 (F2.12) | Tự chọn toán tử so sánh khi văn bản không nói |
 | Trường thuộc CD1 đến CD5 mang giá trị cụ thể phải có đoạn trích riêng chứa chữ quyết định giá trị đó; không có thì trường được đặt về *chưa rõ* | Tự chọn một cách hiểu cho chỗ văn bản không nói |
 | Mọi câu của văn bản được phân loại (mục 3.1, Câu đã phân loại); câu chưa được xử lý hiện tại bước xác nhận | Bỏ sót câu luật |
 
@@ -381,16 +402,16 @@ Mỗi chỗ mơ hồ có thao tác bác bỏ: giữ đúng một cách hiểu. V
 ### 6.3. Trần chi (N9.5)
 
 - Trần chi là một trần cộng dồn cho cả thời gian cuộc thi (01/12–11/12), không theo ngày. Sổ chi phí có một dòng duy nhất.
-- Trước mỗi lời gọi, Cổng AI giữ chỗ trong sổ chi phí một khoản bằng chi phí tối đa của lời gọi: số token đầu vào cộng số token đầu ra tối đa, nhân đơn giá.
+- Trước mỗi lời gọi, Cổng AI giữ chỗ trong sổ chi phí một khoản bằng chi phí tối đa của lời gọi: số token đầu vào nhân đơn giá đầu vào, cộng số token đầu ra tối đa (kể cả token suy luận của mô hình) nhân đơn giá đầu ra.
 - Việc giữ chỗ và kiểm trần là một thao tác nguyên tử. Tổng đã giữ chỗ cộng khoản mới vượt trần thì lời gọi không được gửi.
 - Sau lời gọi, khoản giữ chỗ được thay bằng chi phí thực.
 - Khoản giữ chỗ của một lời gọi không hoàn tất (ví dụ máy chủ khởi động lại giữa lời gọi) được chốt muộn nhất khi máy chủ khởi động: mọi lượt gọi AI còn ở trạng thái đang gọi được chốt bằng khoản đã giữ chỗ, và lượt của nó được hoàn như khi quá giờ. Khoản tạm không khóa hệ thống mãi.
-- Trần chi là tham số cấu hình. Chạm trần thì hệ thống ở chế độ hạn chế với thông báo N9.4.
-- Lớp chặn thứ hai: một giới hạn chi đặt ở tài khoản nhà cung cấp AI, đặt tay, ngoài hệ thống.
+- Trần chi là tham số cấu hình, giá trị 10 USD (N9.5, Q1). Chạm trần thì hệ thống ở chế độ hạn chế với thông báo N9.4.
+- Trần trong hệ thống là lớp chặn duy nhất. Đang dùng gói miễn phí (spec Q1) nên chi thực tế là 0; trần vẫn đếm theo giá niêm yết để phòng khi đổi sang gói trả phí. Lỗi giới hạn tốc độ từ nhà cung cấp AI thì báo "AI đang bận, thử lại sau", không thử lại liên tục.
 
 ### 6.4. Giới hạn theo địa chỉ IP (N9.3)
 
-Tối đa 10 thao tác mỗi phút cho mỗi địa chỉ IP **(đề xuất, chờ duyệt, Q30)**. Chỉ tính: thao tác gọi AI (chuyển luật, tìm chỗ mơ hồ, đề xuất vá), bắt đầu lần chạy (kể cả xác nhận vá, vì nó chạy lại), đăng nhập, đăng ký. Không tính: xem trang, xác nhận luật, hỏi trạng thái lần chạy. Vượt giới hạn thì hiện thông báo N9.3.
+Tối đa 20 thao tác mỗi phút cho mỗi địa chỉ IP (Q30; giám khảo có thể dùng chung IP tại địa điểm thi). Chỉ tính: thao tác gọi AI (chuyển luật, tìm chỗ mơ hồ, đề xuất vá), bắt đầu lần chạy (kể cả xác nhận vá, vì nó chạy lại), đăng nhập, đăng ký. Không tính: xem trang, xác nhận luật, hỏi trạng thái lần chạy. Vượt giới hạn thì hiện thông báo N9.3.
 
 ---
 
@@ -398,15 +419,15 @@ Tối đa 10 thao tác mỗi phút cho mỗi địa chỉ IP **(đề xuất, ch
 
 - Văn bản được che ngay khi nhận, trước khi lưu và trước khi gửi tới AI (F2.11). Phần bị che được thay bằng "[đã che]":
   - số điện thoại: dãy 10 đến 11 chữ số bắt đầu bằng 0 hoặc +84, cho phép dấu cách, dấu chấm, dấu gạch ngang giữa các nhóm số;
-  - dãy từ 9 chữ số liền trở lên, gồm số tài khoản và số giấy tờ **(ngưỡng: đề xuất, chờ duyệt, Q27)**.
+  - dãy từ 9 chữ số liền trở lên, gồm số tài khoản và số giấy tờ (Q27).
 - Số điện thoại luôn bị che, kể cả khi đứng sau một từ chỉ tiền.
-- Ngoại lệ chỉ cho dãy số dài: không bao giờ che một số tiền. Dãy số đứng sau một từ chỉ tiền (hạn mức, tối đa, chuyển, vượt, từ, mỗi giao dịch, …) hoặc đứng trước một đơn vị tiền (đ, đồng, VND, nghìn, k, triệu, tr) thì giữ nguyên. Danh sách đủ các từ chỉ tiền chưa chốt (Q27).
+- Ngoại lệ chỉ cho dãy số dài: không bao giờ che một số tiền. Dãy số đứng sau một từ chỉ tiền (hạn mức, tối đa, chuyển, vượt, mỗi giao dịch) hoặc đứng trước một đơn vị tiền (đ, đồng, VND, nghìn, k, triệu, tr) thì giữ nguyên. Hai danh sách này là đủ; "từ" không thuộc danh sách từ chỉ tiền (Q27).
 - Ví dụ (F2.11):
   - "Gọi 0912 345 678 nếu cần" → "Gọi [đã che] nếu cần";
   - "hạn mức 500000000 mỗi ngày" → giữ nguyên;
   - "STK 1234567890123" → "STK [đã che]".
 - Một số tiền vẫn bị che nhầm thì bộ đọc số tiền trả "cần nhập lại" cho trường đó (F2.8).
-- Người dùng thấy văn bản đã che trước khi AI được gọi. Bấm chuyển luật là đồng ý **(đề xuất, chờ duyệt, Q27)**.
+- Người dùng thấy văn bản đã che trước khi AI được gọi. Bấm chuyển luật là đồng ý (Q27).
 - Mọi xử lý sau đó, kể cả trích dẫn và kiểm trích dẫn, làm trên văn bản đã che.
 - Lược đồ luật không có trường nào chứa tên, số điện thoại, số tài khoản hay số giấy tờ (S2, F2.10).
 - Tên người không được nhận diện tự động. Màn hình dán luôn hiện câu nhắc S1.1 và S2.
@@ -421,7 +442,7 @@ Tối đa 10 thao tác mỗi phút cho mỗi địa chỉ IP **(đề xuất, ch
 2. Tạo lần chạy trên phiên bản của mẫu với lựa chọn mặc định, năng lực người dùng chọn (mặc định theo D5) và D6 mặc định; dùng lại kết quả nếu khóa đã có (mục 3.3).
 3. Hiện báo cáo kèm bản vá đã lưu của mẫu và kết quả trước và sau vá (F5.8). Phiên bản sau vá và lần chạy của nó với năng lực mặc định được tạo sẵn lúc khởi động, không gọi AI.
 
-Năng lực khác mặc định: máy dò tính lúc chạy, cả trước và sau vá, dùng bản vá đã lưu **(đề xuất, chờ duyệt, Q28)**.
+Năng lực khác mặc định: máy dò tính lúc chạy, cả trước và sau vá, dùng bản vá đã lưu (Q28).
 
 Luồng không đi qua Lớp AI và không dùng lượt AI.
 
@@ -464,6 +485,7 @@ Chỉ tài khoản đội (mục 6.1). Dùng cho E2 cách 2 và ví dụ 50.000.
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| Thời gian chạy máy dò vượt 90 giây cho 64 tổ hợp (N1.1) | Kiểm thử ví dụ 50.000.000 đ đo thời gian và chạy hằng ngày từ khi có máy dò; các phép cắt giảm ở mục 4.3; tổ hợp độc lập nên chạy song song được |
+| Thời gian chạy máy dò vượt 90 giây cho 64 tổ hợp (N1.1) | Kiểm thử ví dụ 50.000.000 đ đo thời gian và chạy hằng ngày từ khi có máy dò; các phép cắt giảm ở mục 4.3, kể cả rút gọn đối xứng người nhận; tổ hợp độc lập nên chạy song song được. D6 mặc định với 6 người nhận vẫn vượt 90 giây thì hạ về 5 người nhận (Q25) |
+| Số bước "không giới hạn" của SPIKE_50M làm cây tìm kiếm sâu | Thử số tiền lớn trước và dừng sớm (mục 4.3); hành động không chuyển tiền chỉ sinh khi đổi trạng thái (mục 4.2) |
 | Ngữ nghĩa thời gian và ngưỡng sai lệch so với spike làm hỏng ví dụ 50.000.000 đ | Ngữ nghĩa cố định tại mục 4.1; lệch kết quả thì đối chiếu từng tổ hợp với spike qua chế độ phát lại |
 | Mã dùng lại từ spike | Khai báo là tài sản có sẵn (C8); spike được bọc sau hợp đồng ở mục 4.4 |

@@ -1,0 +1,44 @@
+# Hai dịch vụ: proxy (Caddy, HTTPS tự động) và web (architecture 4, 10).
+# Chạy từ /opt/rulegap/deploy; biến môi trường lấy từ /opt/rulegap/.env (quyền 600).
+services:
+  proxy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?đặt DOMAIN trong .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        ENGINE_VERSION: ${ENGINE_VERSION:-dev}
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_PATH: /data/rulegap.db
+    expose:
+      - "8000"
+    volumes:
+      - rulegap-data:/data
+      - /opt/rulegap/backup:/backup
+    logging: *logging
+
+volumes:
+  rulegap-data:
+  caddy-data:
+  caddy-config:

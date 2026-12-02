@@ -1,6 +1,6 @@
 # RuleGap: Thiết kế mức cao (HLD)
 
-- Phiên bản: 1.3. Ngày: 02/12/2026.
+- Phiên bản: 1.4. Ngày: 02/12/2026.
 - Căn cứ: Đặc tả RuleGap v0.7. Mã trong ngoặc (F, N, S, D, C, X) dẫn chiếu đặc tả; HLD không nhắc lại yêu cầu của đặc tả.
 - Phạm vi: mặt logic của hệ thống: chuỗi xử lý, thành phần, dữ liệu, máy dò, lớp AI, kiểm soát truy cập và sử dụng, luồng. Công nghệ, tiến trình và triển khai thuộc tài liệu Kiến trúc.
 
@@ -255,8 +255,12 @@ Trạng thái gồm đúng những gì năm loại luật và ba cổng cần đ
 - Khóa nhớ dùng dạng chuẩn hóa không giữ tên người nhận (mục 4.2). Chuỗi nhớ lưu theo tên đã đặt lại, và khi dùng lại thì đổi về tên thật của nút đang xét. Thứ tự hành động cố định so sánh người nhận theo vị trí trong thứ tự chuẩn, không theo chữ cái, để chuỗi được chọn không phụ thuộc cách đặt tên.
 - Kết quả của nút có nhánh con bị cắt không được nhớ, vì nó chưa chắc là tốt nhất.
 - Thử số tiền lớn trước.
-- Dừng sớm: đã có chuỗi đạt mức mất bằng số dư ban đầu với s bước thì không chuỗi nào mất hơn. Từ đó chỉ xét tiếp nhánh còn có thể xong với ít hơn s bước.
-- Cắt tùy chọn: cắt nhánh khi mức mất hiện có + min(số dư còn lại, số bước còn lại × số tiền lớn nhất một bước được phép) nhỏ hơn hẳn mức mất tốt nhất đã có. Số bước "không giới hạn" thì cận là số dư còn lại, nên chỉ cắt khi đã có chuỗi rút hết số dư. "Số tiền lớn nhất một bước được phép" phải là cận trên thật theo các luật; không có luật nào giới hạn một giao dịch thì lấy số dư còn lại.
+- Dừng sớm: đã có chuỗi mất L với s bước, và nhánh đang xét không thể mất hơn L, thì chỉ xét tiếp nhánh còn có thể mất đúng L với ít hơn s bước, hoặc đúng s bước mà dãy khóa (Q24.3) không lớn hơn chuỗi đã có. Với L bằng số dư ban đầu thì không nhánh nào mất hơn nên điều kiện luôn đúng; với L nhỏ hơn thì cần cận ở bullet sau. Không cắt được mọi nhánh s bước: Q24.3 so loại hành động trước giờ, nên thứ tự duyệt sâu không trùng thứ tự chuỗi. Ví dụ "chờ, rồi chuyển tiền lúc sau" đứng trước "đổi hạn mức bây giờ" dù được duyệt sau.
+- Cắt tùy chọn: cắt nhánh khi mức mất hiện có + min(số dư còn lại, số bước còn lại × số tiền lớn nhất một bước được phép) nhỏ hơn hẳn mức mất tốt nhất đã có. Số bước "không giới hạn" thì cận cơ bản là số dư còn lại, nên riêng phép cắt này không bao giờ cắt (số dư chỉ giảm khi tiền ra, nên tiền đã chuyển + số dư luôn bằng số dư ban đầu, không thể nhỏ hơn hẳn mức mất đã có); khi đã có chuỗi rút hết số dư thì dừng sớm cắt (nhánh hòa). Các cận chặt hơn ở bullet sau cắt được sớm hơn. "Số tiền lớn nhất một bước được phép" phải là cận trên thật theo các luật; không có luật nào giới hạn một giao dịch thì lấy số dư còn lại.
+- Các phép cắt thêm, cùng dùng chuỗi tốt nhất đã có như dừng sớm, chứng minh ở docstring của `_Bound` trong `engine/search.py`:
+  - Cận mức mất theo tổng cửa sổ: luật HM phạm vi "mọi người nhận mới" áp vào mọi khoản ra còn làm được thì mỗi đoạn mốc chung một cửa sổ chỉ cho ra tối đa phần còn trống của cửa sổ đó (chứng minh 1, 2: bội số chung của số tiền, đoạn cửa sổ).
+  - Cận dưới số bước: số bước còn cần để rút một số tiền, tính cả một bước đổi hạn mức (DH) và một bước làm người nhận thành quen trước (CD2) (chứng minh 3, 4).
+  - Giờ bị chặn hoàn toàn: luật CH chế độ chặn, mọi kênh ra, kích hoạt bằng thêm thiết bị, đổi SIM hoặc đổi hạn mức giữ mọi khoản ra trong H giờ kể từ sự kiện. Các giờ đó bị bỏ khỏi cận mức mất và cận dưới về số bước, và một lần nâng hạn mức DH chỉ được tính khi dùng được sau H giờ (chứng minh 5).
 - Cách làm tương đương được phép: làm sâu dần theo số bước (1, 2, …, số bước tối đa), dừng ở độ sâu đầu tiên đạt mức mất bằng số dư ban đầu.
 
 Các phép cắt giảm trên (nhớ theo khóa có số bước, rút gọn đối xứng người nhận, dừng sớm, cận tùy chọn) giữ nguyên mức mất tối đa và chuỗi được chọn trong không gian của cấu hình dò. Phép cắt khác chỉ được thêm khi chứng minh được điều này.

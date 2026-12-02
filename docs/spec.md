@@ -481,3 +481,9 @@ Còn mở: Q6, Q22, Q23, Q24. Điểm đã quyết nằm trong các mục tươn
   - **Q24.10 Năng lực của khách.** Khách có D5.1, D5.4 và qua được sinh trắc; khách dùng thiết bị quen (D5.3), trừ hành trình 5 tự thêm thiết bị.
   - **Q24.11 Chỗ mơ hồ gây lỗ hổng.** Lấy tổ hợp đầu tiên (chỉ số nhỏ nhất) có mức mất bằng mức nền; chỗ mơ hồ gây ra một lỗ hổng là các phần tử của tổ hợp lỗ hổng có cách hiểu khác tổ hợp đó.
   - **Q24.12 Thứ tự mã luật.** Theo số: R2 trước R10.
+  - **Q24.13 Người nhận có lịch sử.** NT của hành trình (3.8) coi như đã thêm trước lúc bắt đầu: không kích hoạt luật CH người nhận mới, kể cả khi NT còn là người nhận mới theo CD2 (b) đối với HM và XT.
+  - **Q24.14 Kênh ra khác là người nhận mới.** Luật XT điều kiện người nhận mới áp cả cho tiền ra kênh khác. Luật CH kích hoạt bởi người nhận mới với kênh áp dụng "mọi kênh ra" coi lần đầu dùng mỗi kênh là giờ thêm kênh đó (như Q24.4).
+  - **Q24.15 Nhiều luật NQ.** Người nhận chỉ quen khi quen theo mọi luật NQ.
+  - **Q24.16 Nhiều luật DH cùng mức.** Các luật DH có cùng `max_limit` gộp thành một lựa chọn, theo luật có hiệu lực sớm nhất.
+  - **Q24.17 Lần thử bị giữ.** Lần chuyển đầu tới người nhận mới bị luật CH giữ vẫn là một bước của chuỗi (ghi giờ thêm người nhận, không ra tiền); phát lại hiện bước đó với kết quả "chờ".
+  - **Q24.18 Đổi SIM trước khi thêm thiết bị.** Theo HLD 4.2, không có D5.3 thì hành động đầu tiên là thêm thiết bị, nên kẻ tấn công không đổi SIM được trước đó. Chờ duyệt: có cho đổi SIM trước khi thêm thiết bị không.

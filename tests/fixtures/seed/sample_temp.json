@@ -1,0 +1,52 @@
+{
+  "key": "mau-tam-50m",
+  "title": "Mẫu tạm: ví hư cấu, hạn mức người nhận mới",
+  "source_text": "Giao dịch tới người nhận mới phải dưới 10 triệu đồng trong 24 giờ. Khách có thể nâng hạn mức. Giới hạn này không áp cho người nhận quen. Ví không cho giao dịch từ nước ngoài.",
+  "rules": [
+    {
+      "code": "R1",
+      "type": "HM",
+      "quote": "Giao dịch tới người nhận mới phải dưới 10 triệu đồng trong 24 giờ.",
+      "origin": "ai",
+      "amount": 10000000,
+      "comparison": "lt",
+      "scope": "unclear",
+      "window_hours": 24,
+      "window_kind": "unclear",
+      "channels": "unclear",
+      "applies_to": "new_recipients"
+    },
+    {
+      "code": "R2",
+      "type": "DH",
+      "quote": "Khách có thể nâng hạn mức.",
+      "origin": "ai",
+      "max_limit": 1000000000,
+      "mode": "unclear",
+      "delay_hours": 24
+    },
+    {
+      "code": "R3",
+      "type": "NQ",
+      "quote": "Giới hạn này không áp cho người nhận quen.",
+      "origin": "ai",
+      "known_def": "unclear"
+    }
+  ],
+  "evidence": {"R1": {"amount": "10 triệu đồng", "comparison": "dưới"}},
+  "unrepresentable": [
+    {"quote": "Ví không cho giao dịch từ nước ngoài.", "reason": "Luật về vị trí nằm ngoài lược đồ."}
+  ],
+  "ai_points": [
+    {"rule_code": "R1", "dimension": "CD1", "quote": "trong 24 giờ", "note": "Không rõ cộng dồn theo từng người nhận hay mọi người nhận mới."},
+    {"rule_code": "R2", "dimension": "CD3", "quote": "Khách có thể nâng hạn mức.", "note": "Không nói hạn mức mới có hiệu lực khi nào."}
+  ],
+  "patch": {
+    "sentence_vi": "Tổng tiền chuyển tới mọi người nhận mới, qua mọi kênh, phải dưới 10 triệu đồng trong 24 giờ liên tiếp; hạn mức nâng có hiệu lực sau 24 giờ.",
+    "targets": [],
+    "changes": [
+      {"op": "modify", "rule": {"code": "R1", "type": "HM", "quote": "Tổng tiền chuyển tới mọi người nhận mới, qua mọi kênh, phải dưới 10 triệu đồng trong 24 giờ liên tiếp.", "origin": "patch", "amount": 10000000, "comparison": "lt", "scope": "all_new", "window_hours": 24, "window_kind": "rolling", "channels": "all_out", "applies_to": "new_recipients"}},
+      {"op": "modify", "rule": {"code": "R2", "type": "DH", "quote": "Hạn mức nâng có hiệu lực sau 24 giờ.", "origin": "patch", "max_limit": 1000000000, "mode": "delayed", "delay_hours": 24}}
+    ]
+  }
+}

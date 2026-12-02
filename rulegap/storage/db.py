@@ -16,6 +16,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from rulegap.storage.models import Base, dumps
 
+__all__ = ["Database", "Session"]  # Session: kiểu cho tầng trên, không cần import SQLAlchemy
+
 
 def _make_engine(path: str) -> Engine:
     engine = create_engine(

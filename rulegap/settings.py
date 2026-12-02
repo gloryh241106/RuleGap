@@ -78,6 +78,8 @@ class Settings(BaseModel):
     # Bộ chạy (architecture 4.3, 7.4)
     engine_mode: EngineMode = EngineMode.REAL
     engine_version: str = "dev"
+    # D6: hạ 6 → 5 người nhận khi đo được quá 90 giây (N1.1). Báo cáo hiện giá trị đã dùng.
+    d6_max_recipients: int = Field(default=6, ge=5, le=6)
     pool_workers: int = 2
     run_timeout_seconds: float = 120.0
 
@@ -108,6 +110,8 @@ class Settings(BaseModel):
                 values[name] = env[key]
         if "COOKIE_SECURE" in env:
             values["cookie_secure"] = env["COOKIE_SECURE"].strip().lower() in {"1", "true", "yes"}
+        if env.get("D6_MAX_RECIPIENTS"):
+            values["d6_max_recipients"] = int(env["D6_MAX_RECIPIENTS"])
         if "SPEND_CAP_MICRO_USD" in env:
             values["spend_cap_micro_usd"] = int(env["SPEND_CAP_MICRO_USD"])
         if env.get("TEAM_USERNAMES"):

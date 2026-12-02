@@ -46,6 +46,7 @@ class SampleDoc(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     key: str = Field(pattern=r"^[a-z0-9-]+$")
     title: str
+    description_vi: str = ""  # mô tả cho người đọc seed, không hiển thị
     source_text: str
     rules: tuple[RuleDoc, ...] = Field(min_length=1)
     evidence: dict[str, dict[str, str]] = {}

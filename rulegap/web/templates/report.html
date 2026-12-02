@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo lần chạy #{{ view.run_id }}{% endblock %}
+{% block content %}
+<section>
+  <h1>Báo cáo: {{ view.title or "Bộ luật" }}</h1>
+  <p class="muted">Lần chạy #{{ view.run_id }} · phiên bản {{ view.version_number }} ({{ t.VERSION_ORIGINS[view.version_origin] }}) · <a href="/versions/{{ view.version_id }}">mở phiên bản</a></p>
+  {% if view.fake_engine %}<p class="error">{{ t.FAKE_ENGINE }}</p>{% endif %}
+</section>
+
+{# F10.1 (1): cấu hình dò, F5.4 #}
+<section class="card">
+  <h2>Cấu hình dò: {{ view.config.name }}</h2>
+  <dl class="kv">
+    <dt>Giờ bắt đầu</dt><dd>{{ view.config.start_hour|hour }}</dd>
+    <dt>Độ dài khoảng dò</dt><dd>{{ view.config.length_hours }} giờ</dd>
+    <dt>Cách chọn mốc</dt><dd>{{ view.config.ticks|ticks }}</dd>
+    <dt>Số bước tối đa</dt><dd>{{ view.config.max_steps|max_steps }}</dd>
+    <dt>Số người nhận tối đa</dt><dd>{{ view.config.max_recipients }}</dd>
+    <dt>Số dư</dt><dd>{{ view.config.balance|money }}</dd>
+    <dt>Bước tiền</dt><dd>{{ view.config.money_step|money }}</dd>
+  </dl>
+</section>
+
+{# (2): năng lực đang bật #}
+<section class="card">
+  <h2>Năng lực đang bật</h2>
+  <ul class="list">{% for c in view.enabled_capabilities %}<li>{{ t.CAPABILITIES[c] }}</li>{% else %}<li>{{ t.NONE }}</li>{% endfor %}</ul>
+</section>
+
+{# (3): lỗ hổng, mức mất giảm dần #}
+<section class="card">
+  <h2>Lỗ hổng</h2>
+  <p>Số tổ hợp: <strong>{{ view.total_combos }}</strong>{% if view.truncated %} · {{ t.F5_2.format(total=view.total_combos) }}{% endif %}</p>
+  {% if view.no_session_zero %}<p class="notice">{{ t.NO_SESSION_ZERO }}</p>{% endif %}
+  {% if view.no_gaps %}
+    <p class="notice">{{ t.F5_5 }}</p>
+  {% else %}
+  <table>
+    <thead><tr><th>Mức mất</th><th>Cách hiểu gây ra</th><th>Chuỗi bước</th><th>Luật không chặn được</th><th></th></tr></thead>
+    <tbody>
+    {% for g in view.gaps %}
+    <tr>
+      <td class="num">{{ g.loss|money }}</td>
+      <td>{% for c in g.culprits %}<div>{{ c.rule_code }} {{ c.dimension }}: {{ value_label("", c.reading) }} <span class="muted">({{ c.sources|sources }})</span></div>{% endfor %}</td>
+      <td>{% set steps = g.steps %}{% include "_steps.html" %}</td>
+      <td>{{ g.unblocked_rules|join(", ") or t.NONE }}</td>
+      <td><a href="/runs/{{ view.run_id }}/combos/{{ g.combo_index }}">Phát lại</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+{# (4): mức mất nền, hiện riêng (F5.6) #}
+<section class="card">
+  <h2>Mức mất nền</h2>
+  <p><strong>{{ view.baseline|money }}</strong></p>
+  {% if view.baseline > 0 %}
+    <p class="notice"><em>{{ t.F5_6_NAME }}</em>: {{ t.F5_6.format(amount=view.baseline|money, hours=view.config.length_hours) }}</p>
+    {% set steps = view.baseline_steps %}{% include "_steps.html" %}
+  {% endif %}
+</section>
+
+{# (5): chặn nhầm, F6.3 #}
+<section class="card">
+  <h2>Chặn nhầm khách thật</h2>
+  <table>
+    <thead><tr><th>Hành trình</th><th>Số tổ hợp bị giữ</th><th>Số tổ hợp bị chặn</th></tr></thead>
+    <tbody>{% for s in view.journey_summary %}<tr><td>{{ s.journey_no }}. {{ t.JOURNEYS[s.journey_no] }}</td><td class="num">{{ s.held }}</td><td class="num">{{ s.blocked }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <details>
+    <summary>Bảng hành trình × tổ hợp</summary>
+    <table class="compact">
+      <thead><tr><th>Tổ hợp</th>{% for n in range(1, 7) %}<th>{{ n }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in view.journeys %}<tr><td>{{ row.combo|combo }}</td>{% for c in row.cells %}<td>{{ c|journey }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+
+{# (6): bản vá, trước và sau #}
+<section class="card" id="patches">
+  <h2>Bản vá</h2>
+  {% if patch_note == "ok" and rejected and rejected != "0" %}<p class="notice">{{ t.F8_3_ONE }}</p>{% endif %}
+  {% if patch_error %}<p class="error">{{ patch_error }}</p>{% endif %}
+  {% if confirm_error %}<p class="error">{{ confirm_error }}</p>{% endif %}
+  {% if view.can_write and not view.patches %}
+  <form method="post" action="/versions/{{ view.version_id }}/patches">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="run_id" value="{{ view.run_id }}">
+    <button {% if view.no_gaps %}disabled title="Không có lỗ hổng"{% endif %}>Đề xuất vá (1 lượt AI)</button>
+  </form>
+  {% endif %}
+  {% for p in view.patches %}
+  <article class="patch">
+    <p><span class="badge">AI đề xuất</span> {{ p.sentence_vi }}</p>
+    {% if p.targets %}<p class="muted">Nhắm tới tổ hợp: {{ p.targets|join(", ") }}</p>{% endif %}
+    {% set editable = view.can_write and p.status == "proposed" %}
+    <form method="post" action="/patches/{{ p.id }}/confirm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="run_id" value="{{ view.run_id }}">
+      {% for ch in p.changes %}{% set ci = loop.index0 %}
+      <div class="change">
+        <strong>{{ "Sửa" if ch.op == "modify" else "Thêm" }} {{ ch.code }}</strong> · {{ t.RULE_TYPES[ch.type] }}
+        <dl class="kv">
+          {% for f in ch.fields %}
+          <dt>{{ field_label(f.name, ch.type) }}</dt>
+          <dd>{% if editable and f.kind in ("money", "hours") %}<input name="c{{ ci }}.{{ f.name }}" value="{{ f.value }}" inputmode="numeric">{% else %}{{ value_label(f.name, f.value) }}{% endif %}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+      {% endfor %}
+      {% if editable %}<button>Xác nhận bản vá và chạy lại</button>{% elif p.status == "confirmed" %}<p class="muted">Đã xác nhận{% if p.result_version_id %}: <a href="/versions/{{ p.result_version_id }}">phiên bản sau vá</a>{% endif %}</p>{% endif %}
+    </form>
+  </article>
+  {% endfor %}
+
+  {% if view.compare %}{% set cmp = view.compare %}
+  <h3>Trước và sau vá</h3>
+  {% if cmp.patch_sentence %}<p class="muted">Bản vá: {{ cmp.patch_sentence }}</p>{% endif %}
+  {% if cmp.after_status != "done" %}
+    <p>Lần chạy sau vá: {{ cmp.after_status or "chưa có" }}.{% if cmp.after_run_id %} <a href="/runs/{{ cmp.after_run_id }}">Mở</a>{% endif %}</p>
+  {% else %}
+  <p><a href="/runs/{{ cmp.before_run_id }}">Lần chạy trước vá</a> · <a href="/runs/{{ cmp.after_run_id }}">Lần chạy sau vá</a></p>
+  <table class="compact">
+    <thead><tr><th>Tổ hợp cũ</th><th>Mức mất trước</th><th>Mức mất sau</th><th>Hành trình trước</th><th>Hành trình sau</th><th></th></tr></thead>
+    <tbody>
+    {% for r in cmp.rows %}
+    <tr class="{{ 'tradeoff' if r.tradeoff_journeys }}">
+      <td>{{ r.combo|combo }}</td>
+      <td class="num">{{ r.loss_before|money }}</td>
+      <td class="num">{{ r.loss_after|money }}</td>
+      <td>{% for j in r.journeys_before %}<div>{{ j.journey_no }}: {{ j|journey }}</div>{% endfor %}</td>
+      <td>{% for j in r.journeys_after %}<div>{{ j.journey_no }}: {{ j|journey }}</div>{% endfor %}</td>
+      <td>{% if r.tradeoff_journeys %}<span class="badge warn">{{ t.TRADEOFF }}</span> hành trình {{ r.tradeoff_journeys|join(", ") }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if cmp.regression %}
+  <h3>Ca hồi quy</h3>
+  <ul class="list">{% for c in cmp.regression %}<li>{{ c.loss|money }} · {{ c.combo|combo }}: <strong>{{ t.REGRESSION[c.still_open] }}</strong></li>{% endfor %}</ul>
+  {% endif %}
+  {% endif %}
+  {% endif %}
+</section>
+
+{# (7): phần chưa kiểm, đúng năm mục (F10.2) #}
+<section class="card">
+  <h2>Phần chưa kiểm</h2>
+  <ol>
+    <li>Câu không biểu diễn được hoặc chưa được xử lý:
+      {% if view.unchecked.sentences %}<ul>{% for text, reason in view.unchecked.sentences %}<li>“{{ text }}”{% if reason %} <span class="muted">({{ reason }})</span>{% endif %}</li>{% endfor %}</ul>{% else %}{{ t.NONE }}{% endif %}</li>
+    <li>Điểm mơ hồ chưa được mô hình hóa:
+      {% if view.unchecked.out_of_model %}<ul>{% for q, note in view.unchecked.out_of_model %}<li>“{{ q }}” <span class="badge">AI đề xuất</span> {{ note }}</li>{% endfor %}</ul>{% else %}{{ t.NONE }}{% endif %}</li>
+    <li>Năng lực D5 đang tắt:
+      {% if view.unchecked.disabled_capabilities %}{% for c in view.unchecked.disabled_capabilities %}{{ t.CAPABILITIES[c] }}{% if not loop.last %}; {% endif %}{% endfor %}{% else %}{{ t.NONE }}{% endif %}</li>
+    <li>Cấu hình dò đã dùng: {{ view.unchecked.config.name }} (bắt đầu {{ view.unchecked.config.start_hour|hour }}, {{ view.unchecked.config.length_hours }} giờ, tối đa {{ view.unchecked.config.max_steps|max_steps }} bước, {{ view.unchecked.config.max_recipients }} người nhận)</li>
+    <li>Tổ hợp cách hiểu bị cắt:
+      {% if view.unchecked.truncated %}<ul>{% for c in view.unchecked.truncated %}<li>{{ c|combo }}</li>{% endfor %}</ul>{% else %}{{ t.NONE }}{% endif %}</li>
+  </ol>
+</section>
+{% endblock %}

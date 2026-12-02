@@ -158,15 +158,39 @@ def start_run(
 @dataclass(frozen=True)
 class RunStatusView:
     run_id: int
-    status: str
+    status: str  # queued | running | done | failed
     version_id: int
+    ruleset_id: int
+    is_sample: bool
+    capabilities: tuple[str, ...]
+    config_name: str
     error: str | None
 
 
 def run_status(ctx: AppContext, principal: Principal | None, run_id: int) -> RunStatusView:
     with ctx.db.session() as session:
-        authorize(session, principal, Ref(Kind.RUN, run_id), Action.READ)
+        ruleset = authorize(session, principal, Ref(Kind.RUN, run_id), Action.READ)
         run = runs.get(session, run_id)
         if run is None:
             raise NotFound(run_id)
-        return RunStatusView(run.id, run.status, run.version_id, run.error)
+        return RunStatusView(
+            run_id=run.id,
+            status=run.status,
+            version_id=run.version_id,
+            ruleset_id=ruleset.id,
+            is_sample=ruleset.is_sample,
+            capabilities=tuple(run.capabilities),
+            config_name=run.scan_config["name"],
+            error=run.error,
+        )
+
+
+def start_sample_run(ctx: AppContext, ruleset_id: int, capabilities: frozenset[Capability]) -> int:
+    """F1.1, F5.9: chạy mẫu không cần đăng nhập, trên phiên bản gốc, cấu hình D6 mặc định."""
+    with ctx.db.session() as session:
+        ruleset = authorize(session, None, Ref(Kind.RULESET, ruleset_id), Action.RUN)
+        first = versions.versions_of(session, ruleset.id)
+        if not ruleset.is_sample or not first:
+            raise NotFound(ruleset_id)
+        version_id = first[0].id
+    return start_run(ctx, None, version_id, capabilities)

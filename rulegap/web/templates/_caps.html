@@ -1,0 +1,8 @@
+{# Năng lực kẻ tấn công (F5.9); mặc định D5.1–D5.4 bật, D5.5 tắt. #}
+<fieldset class="caps">
+  <legend>Năng lực của kẻ tấn công</legend>
+  {% for cap in all_caps %}
+  <label><input type="checkbox" name="capability" value="{{ cap }}" {% if cap in default_caps %}checked{% endif %}> {{ t.CAPABILITIES[cap] }}</label>
+  {% endfor %}
+  <p class="hint">D5.5 (chủ tài khoản hợp tác hoàn toàn) mặc định tắt.</p>
+</fieldset>

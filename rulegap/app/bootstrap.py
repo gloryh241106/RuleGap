@@ -46,6 +46,10 @@ def build_context(settings: Settings) -> AppContext:
     )
 
 
+def context_from_env() -> AppContext:
+    return build_context(Settings.from_env())
+
+
 class JsonFormatter(logging.Formatter):
     """Nhật ký JSON một dòng (architecture 9.1). Thông điệp đã là JSON thì giữ nguyên."""
 

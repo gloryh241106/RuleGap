@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Trang đầu{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Tìm kẽ hở trong luật bảo vệ chuyển tiền, trước khi kẻ gian tìm ra.</h1>
+  <p>Chọn một mẫu có sẵn để xem báo cáo ngay, không cần đăng nhập. Hoặc đăng nhập để dán luật của bạn.</p>
+</section>
+
+<section>
+  <h2>Mẫu có sẵn</h2>
+  {% if samples %}
+  <div class="grid">
+    {% for s in samples %}
+    <article class="card">
+      <h3>{{ s.title }}</h3>
+      <p><a href="/versions/{{ s.version_id }}">Xem luật và chạy</a></p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Chưa có mẫu nào được nạp.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Bộ luật của bạn</h2>
+  {% if principal %}
+    <p><a class="button" href="/rulesets/new">Dán luật mới</a></p>
+    {% if mine %}
+    <ul class="list">
+      {% for r in mine %}
+      <li><a href="/rulesets/{{ r.id }}">{{ r.title or ("Bộ luật #" ~ r.id) }}</a>
+        <span class="muted">{{ "đội nạp" if r.origin == "team_import" else "dán văn bản" }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Chưa có bộ luật nào.</p>
+    {% endif %}
+  {% else %}
+    <p><a href="/login?next=/rulesets/new">Đăng nhập</a> để dán luật của bạn.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -179,6 +179,13 @@ def set_rule_status(
     _update_rule(ctx, principal, draft_id, code, lambda r: drafting.set_status(r, status))
 
 
+def set_rule_status_by_name(
+    ctx: AppContext, principal: Principal, draft_id: int, code: str, status: str
+) -> None:
+    """Cho tầng web, vốn không import domain: trạng thái dạng chuỗi lưu trữ."""
+    set_rule_status(ctx, principal, draft_id, code, RuleStatus(status))
+
+
 def confirm_rules(ctx: AppContext, principal: Principal, draft_id: int) -> int:
     """HLD: XacNhanLuat. `xac_nhan` → phiên bản mới; chỗ mơ hồ danh mục tính ngay (T3a).
 

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}RuleGap{% endblock %} · RuleGap</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">RuleGap</a>
+    <nav>
+      {% if principal %}
+        <a href="/rulesets/new">Dán luật</a>
+        {% if principal.is_team %}<a href="/admin/rulesets/import">Nạp bộ luật</a>{% endif %}
+        <span class="who">{{ principal.username }}</span>
+        <form method="post" action="/logout" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="link">Đăng xuất</button>
+        </form>
+      {% else %}
+        <a href="/login">Đăng nhập</a>
+        <a href="/register">Đăng ký</a>
+      {% endif %}
+    </nav>
+  </header>
+  {# S7: cố định, không tắt được, trên mọi trang #}
+  <div class="ai-notice" role="note">{{ t.S7 }}</div>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Ví hư cấu, dữ liệu hư cấu. Kết quả là chuỗi sự kiện trừu tượng, không phải hướng dẫn tấn công.</footer>
+</body>
+</html>

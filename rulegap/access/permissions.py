@@ -5,9 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from sqlalchemy.orm import Session
-
 from rulegap.access.accounts import Principal
+from rulegap.storage.db import Session
 from rulegap.storage.models import RuleSet
 from rulegap.storage.repos import ai, rulesets, runs, versions
 

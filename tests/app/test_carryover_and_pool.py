@@ -16,7 +16,7 @@ from rulegap.domain.schema import (
     RuleSetDoc,
 )
 from rulegap.settings import EngineMode, Settings
-from tests.app.conftest import SEED
+from tests.conftest import SEED
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "ruleset_50m.json"
 OLD = RuleSetDoc.model_validate(json.loads(FIXTURE.read_text(encoding="utf-8"))).rules

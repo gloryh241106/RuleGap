@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Nạp bộ luật{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Nạp bộ luật viết sẵn theo lược đồ</h1>
+  <p class="muted">Chỉ tài khoản đội. Không qua AI, không dùng lượt. Mọi luật ở trạng thái chưa xác nhận.</p>
+  {% if problems %}
+  <div class="error">
+    <p>Bộ luật sai lược đồ, chưa tạo luật nào:</p>
+    <ul>{% for where, field, msg in problems %}<li>{{ where }} · {{ field }}: {{ msg }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <form method="post" action="/admin/rulesets/import">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="ruleset" rows="18" spellcheck="false" placeholder='{"source_text": "...", "rules": [...]}'>{{ raw }}</textarea>
+    <button>Nạp</button>
+  </form>
+</section>
+{% endblock %}

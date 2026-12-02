@@ -1,0 +1,21 @@
+{# Đoạn trang HTMX hỏi mỗi 2 giây (architecture 7.1). Lỗi thì chỉ hiện thông báo và nút chạy lại (N2.4). #}
+<div id="run-status" {% if status.status in ("queued", "running") %}hx-get="/runs/{{ status.run_id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if status.status == "queued" %}
+    <p>Đang chờ tới lượt chạy…</p>
+    <noscript><meta http-equiv="refresh" content="2"></noscript>
+  {% elif status.status == "running" %}
+    <p>Máy dò đang chạy. Trang tự cập nhật khi xong.</p>
+    <noscript><meta http-equiv="refresh" content="2"></noscript>
+  {% elif status.status == "failed" %}
+    <p class="error">{{ t.RUN_FAILED }}</p>
+    {% set action = "/samples/" ~ status.ruleset_id ~ "/run" if status.is_sample else "/versions/" ~ status.version_id ~ "/runs" %}
+    <form method="post" action="{{ action }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% for cap in status.capabilities %}<input type="hidden" name="capability" value="{{ cap }}">{% endfor %}
+      <input type="hidden" name="scan_config" value="{{ status.config_name }}">
+      <button>Chạy lại</button>
+    </form>
+  {% else %}
+    <p><a href="/runs/{{ status.run_id }}">Xem báo cáo</a></p>
+  {% endif %}
+</div>

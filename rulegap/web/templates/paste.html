@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Dán luật{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Dán văn bản luật</h1>
+  {# S1.1 và S2: cố định, không tắt được #}
+  <p class="warning">{{ t.S1_1 }}</p>
+  <p class="warning">{{ t.S2 }}</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/rulesets/preview">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="text" rows="12" maxlength="20000" placeholder="Ví dụ: Giao dịch tới người nhận mới phải dưới 10 triệu đồng trong 24 giờ.">{{ text }}</textarea>
+    <p class="hint">Tối đa 5.000 ký tự. Bước sau sẽ hiện văn bản đã che dữ liệu định danh trước khi gửi AI.</p>
+    <button>Xem văn bản đã che</button>
+  </form>
+</section>
+{% endblock %}

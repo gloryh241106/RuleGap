@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Phát lại{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Phát lại tổ hợp {{ view.combo_index }}</h1>
+  <p>{{ view.combo|combo }}</p>
+  <p>Mức mất: <strong>{{ view.loss|money }}</strong> · số dư ban đầu {{ view.balance|money }}</p>
+  <table>
+    <thead><tr><th>Mốc giờ</th><th>Hành động</th><th>Số dư sau bước</th><th>Luật được xét</th><th>Kết quả</th></tr></thead>
+    <tbody>
+    {% for s in view.steps %}
+    <tr><td>{{ s.action.hour|hour }}</td><td>{{ s.action|step }}</td><td class="num">{{ s.balance_after|money }}</td>
+        <td>{{ s.rules_considered|join(", ") or t.NONE }}</td><td>{{ t.STEP_RESULTS[s.result.value] }}</td></tr>
+    {% else %}
+    <tr><td colspan="5">Không có bước nào.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if view.gates %}
+  <h2>Cổng đã qua</h2>
+  <ul class="list">{% for g in view.gates %}<li>Bước {{ g.step_index + 1 }}: {{ t.GATES[g.gate.value] }} bằng {{ t.CAPABILITIES[g.capability.value] if g.capability else "chờ hết thời gian" }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p>Luật không chặn được: {{ view.unblocked_rules|join(", ") or t.NONE }}</p>
+  <p><a href="/runs/{{ view.run_id }}">Về báo cáo</a></p>
+</section>
+{% endblock %}

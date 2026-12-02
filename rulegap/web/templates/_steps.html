@@ -1,0 +1,3 @@
+{% if steps %}
+<ol class="steps">{% for a in steps %}<li><span class="time">{{ a.hour|hour }}</span> {{ a|step }}</li>{% endfor %}</ol>
+{% else %}<p class="muted">Không có bước nào.</p>{% endif %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Lần chạy #{{ status.run_id }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Lần chạy #{{ status.run_id }}</h1>
+  {% include "run_status.html" %}
+  <p><a href="/versions/{{ status.version_id }}">Về phiên bản</a></p>
+</section>
+{% endblock %}

@@ -1,7 +1,7 @@
 # RuleGap: Kiến trúc
 
-- Phiên bản: 1.2. Ngày: 01/12/2026.
-- Căn cứ: Đặc tả RuleGap v0.6; Thiết kế mức cao (HLD) 1.2.
+- Phiên bản: 1.3. Ngày: 02/12/2026.
+- Căn cứ: Đặc tả RuleGap v0.7; Thiết kế mức cao (HLD) 1.3.
 - Phạm vi: công nghệ, tiến trình, mã nguồn, lưu trữ, luồng thực thi, bảo mật, vận hành và triển khai. Logic nghiệp vụ, bất biến và ngữ nghĩa máy dò thuộc HLD.
 
 ---
@@ -61,7 +61,7 @@ Tên trong mã dùng tiếng Anh. Bảng tương ứng với thuật ngữ trong
 | Kiểu dữ liệu và kiểm lược đồ | Pydantic v2 (đầu ra AI, lược đồ luật); `dataclass(frozen=True)` trong `engine` |
 | Truy cập dữ liệu | SQLAlchemy 2.0 (ORM, đồng bộ) |
 | Cơ sở dữ liệu | SQLite, chế độ WAL, `busy_timeout` 5 giây |
-| Mô hình AI | Gemini 3.8 Flash (`gemini-3.8-flash`, bản ổn định), Google AI Studio / Gemini API (Q1). Mức suy luận (`reasoning_effort`): `low` cho `extract_rules` (T1); `medium` cho `find_ambiguities` (T3b) và `propose_patches` (T10) |
+| Mô hình AI | Gemini 3.8 Flash (`gemini-3.8-flash`, bản ổn định), Google AI Studio / Gemini API (T4). Mức suy luận (`reasoning_effort`): `low` cho `extract_rules` (T1); `medium` cho `find_ambiguities` (T3b) và `propose_patches` (T10) |
 | Gọi AI | `httpx.AsyncClient`, giao thức chat completions tương thích OpenAI, điểm cuối `https://generativelanguage.googleapis.com/v1beta/openai/`; đầu ra có cấu trúc theo JSON schema (`response_format` kiểu `json_schema`, lược đồ sinh từ mô hình Pydantic của từng tác vụ) |
 | Băm mật khẩu | Argon2 (`argon2-cffi`) |
 | Phiên đăng nhập | `SessionMiddleware` của Starlette, cookie có ký |
@@ -75,7 +75,7 @@ Cấu hình gọi AI:
 - Biến môi trường: `GEMINI_API_KEY` (khóa, mục 8.1), `AI_MODEL` (mặc định `gemini-3.8-flash`). Đổi mô hình hay nhà cung cấp chỉ sửa cấu hình và `ai/adapter` (N5.1).
 - Đơn giá dùng để tính khoản giữ chỗ (HLD 6.3): 0,75 USD mỗi triệu token đầu vào; 3,75 USD mỗi triệu token đầu ra, kể cả token suy luận. Hiệu lực tới 31/12/2026. Lưu trong `settings.py` theo micro-USD mỗi token (0,75 và 3,75); khoản giữ chỗ làm tròn lên số nguyên micro-USD.
 - Mỗi lời gọi đặt `max_tokens`; giá trị này là số token đầu ra tối đa dùng để giữ chỗ, và tính cả token suy luận.
-- Trần chi trong ứng dụng: 10 USD = 10.000.000 micro-USD cho 01/12–11/12 (N9.5). Đang dùng gói miễn phí nên chi thực tế là 0; bộ đếm vẫn tính theo giá niêm yết để phòng khi đổi sang gói trả phí. Lỗi giới hạn tốc độ (HTTP 429) từ Gemini: không thử lại liên tục, trả "AI đang bận, thử lại sau".
+- Trần chi trong ứng dụng: 10 USD = 10.000.000 micro-USD cho 01/12–11/12 (N9.5); bộ đếm tính theo giá niêm yết kể cả khi dùng gói miễn phí (T4). Lỗi giới hạn tốc độ (HTTP 429) từ Gemini: không thử lại liên tục, trả *"AI đang bận, thử lại sau"* (T4).
 
 ---
 
@@ -140,10 +140,10 @@ flowchart TB
 ### 4.3. Lý do chạy máy dò trong pool của `web`
 
 - Một lần chạy dùng CPU tới 90 giây. Tính toán nằm ở tiến trình con của pool, nên vòng sự kiện của tiến trình web vẫn phục vụ yêu cầu khác.
-- Một dịch vụ ứng dụng, không hàng đợi ngoài: đội 2 người ít thứ phải vận hành. Không cần nhận việc, hạn giữ việc hay nhịp.
+- Một dịch vụ ứng dụng, không hàng đợi ngoài: đội 2 người ít thứ phải vận hành.
 - Mỗi tiến trình web chỉ chạy một lần chạy tại một thời điểm, sau một semaphore. Lần chạy khác chờ ở `queued`. Hai tiến trình con chạy song song các tổ hợp của lần chạy đang chạy.
 - Tiến trình web khởi động lại thì không mất lần chạy đang làm, vì trạng thái lần chạy nằm trong bảng `run`. Lúc khởi động, lần chạy `running` được đưa về `queued` và gửi lại (mục 7.4).
-- B3 của HLD: gói `engine` không import `ai` hay `httpx`. Một kiểm thử pytest kiểm điều này (mục 5.2). Tiến trình con chỉ chạy hàm của `domain` và `engine`.
+- B3 của HLD được kiểm bằng `tests/test_imports.py` (mục 5.2). Tiến trình con chỉ chạy hàm của `domain` và `engine`.
 
 ---
 
@@ -394,7 +394,7 @@ erDiagram
 - `version` và `rule` không có câu lệnh cập nhật nào trong mã. Tầng `storage` chỉ cung cấp hàm thêm và đọc cho hai bảng này.
 - `ambiguity_point.dimension` nhận `CD1` đến `CD5`.
 - `ruleset.origin`: `paste` (dán văn bản) hoặc `team_import` (đội nạp, F15). `rule.origin` và `draft_rule.origin`: `ai`, `manual`, `patch`, `team_import`. `version.origin`: `extract`, `team_import`, `edit`, `patch`.
-- `run.scan_config` lưu tên và đủ bảy trường của cấu hình dò; số bước tối đa "không giới hạn" lưu là `null`. Số người nhận tối đa lưu giá trị thật đã dùng (6, hoặc 5 nếu đã hạ theo Q25), nên đổi giá trị này đổi khóa lần chạy. `run.run_key` tính từ `version_id`, `combos`, `capabilities`, `scan_config`, `journey_set`, `engine_version`, và là duy nhất.
+- `run.scan_config` lưu tên và đủ bảy trường của cấu hình dò; số bước tối đa "không giới hạn" lưu là `null`. Số người nhận tối đa lưu giá trị thật đã dùng (6, hoặc 5 nếu đã hạ theo D6), nên đổi giá trị này đổi khóa lần chạy. `run.run_key` tính từ `version_id`, `combos`, `capabilities`, `scan_config`, `journey_set`, `engine_version`, và là duy nhất.
 - Tạo lần chạy với khóa đã có: `done` thì trả về lần chạy đó; `queued` hoặc `running` thì trả về và chờ; `failed` thì đặt lại `queued`, xóa `error`, gửi lại bộ chạy (N2.4). Lần chạy `failed` không bao giờ được dùng lại hay hiện báo cáo.
 - `ai_call.status`: `pending`, `ok`, `timeout`, `error`. Hàng `pending` lúc khởi động là lời gọi không hoàn tất (mục 10.2).
 - `spend_ledger` có đúng một hàng (`id = 1`), cộng dồn cả thời gian cuộc thi 01/12–11/12, không theo ngày.
@@ -539,9 +539,8 @@ stateDiagram-v2
 ```
 
 - Gửi việc: use case ghi `run` trạng thái `queued`, rồi thêm một background task gọi `runner.submit(run_id)`.
-- Bộ chạy giữ một `asyncio.Semaphore(1)`: mỗi tiến trình web chỉ có một lần chạy `running`. Lần chạy khác chờ ở `queued`.
-- Pool tính toán `ProcessPoolExecutor(max_workers=2)` tạo một lần trong sự kiện khởi động của ứng dụng, đóng khi ứng dụng dừng.
-- Khi khởi động, `web` đưa mọi lần chạy `running` về `queued`, rồi gửi lại mọi lần chạy `queued` theo thứ tự `id`.
+- Bộ chạy giữ một `asyncio.Semaphore(1)` (mục 4.3). Pool tính toán tạo một lần trong sự kiện khởi động của ứng dụng, đóng khi ứng dụng dừng.
+- Khi khởi động: xem mục 10.2 (bước 3 và 6).
 - Lần chạy `failed` chỉ hiện thông báo lỗi và nút chạy lại; không hiện báo cáo nào (N2.4).
 
 ### 7.5. Bên trong bộ chạy
@@ -625,7 +624,7 @@ sequenceDiagram
 ### 8.1. Bí mật
 
 - Khóa API của nhà cung cấp AI (`GEMINI_API_KEY`) và khóa ký phiên chỉ nằm trong tệp `/opt/rulegap/.env` trên máy chủ, quyền `600`. Docker Compose nạp tệp này vào `web`.
-- Cả phát triển và bản triển khai dùng khóa Gemini gói miễn phí (spec Q1). Dữ liệu gửi qua gói miễn phí có thể được Google dùng để cải thiện sản phẩm, nên màn hình dán có lời dặn (spec S2). Khóa máy chủ và khóa máy cá nhân tách riêng để hai bên không ăn chung giới hạn tốc độ.
+- Cả phát triển và bản triển khai dùng khóa Gemini gói miễn phí (spec T4). Dữ liệu gửi qua gói miễn phí có thể được Google dùng để cải thiện sản phẩm, nên màn hình dán có lời dặn (spec S2). Khóa máy chủ và khóa máy cá nhân tách riêng để hai bên không ăn chung giới hạn tốc độ.
 - `.env` có trong `.gitignore`. Script `deploy/predeploy.sh` quét chuỗi khóa trong repo bằng `git grep` trước mỗi lần triển khai (mục 10.2).
 - `TEAM_USERNAMES` cũng nằm trong `.env`. Tên tài khoản giám khảo chung không được có trong danh sách này.
 - Không bí mật nào được đưa vào template hay mã chạy trên trình duyệt.
@@ -640,7 +639,7 @@ sequenceDiagram
 - Bộ đếm cửa sổ trượt 60 giây trong bộ nhớ tiến trình web, theo địa chỉ IP lấy từ `X-Forwarded-For` do `proxy` đặt.
 - Áp cho thao tác gọi AI, bắt đầu lần chạy, đăng nhập, đăng ký (N9.3): `POST /register`, `POST /login`, `POST /rulesets`, `POST /versions/{id}/ambiguities`, `POST /versions/{id}/patches`, `POST /versions/{id}/runs`, `POST /samples/{id}/run`, `POST /patches/{id}/confirm` (xác nhận vá tạo lần chạy mới).
 - Không tính: xem trang, `POST /rulesets/preview`, `POST /drafts/{id}/confirm`, `GET /runs/{id}/status`, `POST /admin/rulesets/import`.
-- Vượt 20 thao tác mỗi phút (N9.3, Q30): HTTP 429 kèm thông báo N9.3.
+- Vượt 20 thao tác mỗi phút (N9.3): HTTP 429 kèm thông báo N9.3.
 
 ### 8.4. Kiểm quyền
 
@@ -687,7 +686,7 @@ Hai dòng trong crontab của máy chủ (`deploy/crontab`), giờ theo múi gi�
 0 3 * * * cd /opt/rulegap/deploy && docker compose exec -T web sqlite3 /data/rulegap.db ".backup /backup/rulegap-$(date +\%F).db" && find /opt/rulegap/backup -name 'rulegap-*.db' -mtime +6 -delete
 ```
 
-- Dòng 1: kiểm tra còn sống mỗi 5 phút (mục 9.2).
+- Dòng 1: kiểm tra còn sống (mục 9.2).
 - Dòng 2: sao lưu mỗi ngày lúc 03:00 bằng `sqlite3 .backup`, giữ 7 bản gần nhất. Ảnh `web` cài gói `sqlite3`; thư mục `/opt/rulegap/backup` gắn vào `/backup` của `web`.
 
 ---
@@ -740,7 +739,6 @@ flowchart LR
 | Máy dò ≤ 90 giây cho một mẫu (N1.1) | Các phép cắt giảm của máy dò (HLD mục 4.3); pool tính toán 2 tiến trình con trong `web`, chạy song song trên 2 lõi | Kiểm thử chấp nhận đo thời gian; chạy 3 mẫu × 3 lần trên máy chủ |
 | Mở mẫu có kết quả ngay (DoD1) | Lần chạy mặc định và lần chạy sau vá của mẫu tính khi khởi động; dùng lại theo khóa | Đếm thao tác và thời gian từ link tới báo cáo |
 | Mỗi lời gọi AI dừng sau 60 giây (N1.2) | `httpx` timeout 60 giây | Giả nhà cung cấp không trả lời |
-| Trang không bị chặn khi máy dò chạy | Tính toán ở tiến trình con của pool; tiến trình web chỉ chờ kết quả bất đồng bộ | Mở trang khác trong lúc có lần chạy |
 
 ---
 
@@ -750,7 +748,7 @@ Mọi kiểm thử chạy bằng một lệnh `pytest` trên máy của đội, 
 
 | Nhóm | Nội dung |
 |---|---|
-| `tests/engine` | Mỗi hàm đánh giá luật × mỗi cách hiểu; HM với so sánh "≤" và "<" (cho phép đúng tại biên X, phần còn trống của "<" là X − tổng − bước tiền); hai cách hiểu CD2, kể cả khoản lịch sử của Q1; bộ đánh giá cổng theo bảng 3.5; bộ sinh hành động theo danh sách số tiền D6 (không có số ≤ 0); tìm kiếm trên các bộ luật nhỏ có đáp án tính tay; tìm kiếm có nhớ theo (trạng thái, số bước đã dùng) cho cùng kết quả với tìm không nhớ; cùng mức mất thì chọn chuỗi ít bước nhất; dừng sớm khi rút hết số dư vẫn giữ chuỗi ít bước nhất; rút gọn đối xứng người nhận cho cùng mức mất và cùng chuỗi với tìm không rút gọn; số bước "không giới hạn" vẫn kết thúc; D6 mặc định bắt đầu giờ 22 và cửa sổ ngày lịch đổi ở giờ 24; hành trình bắt đầu giờ 9, chạy tới hạn giờ 33, không bị cấu hình dò cắt; khoản 5.000.000 đ của Q1 không vào cửa sổ nào; phát lại |
+| `tests/engine` | Mỗi hàm đánh giá luật × mỗi cách hiểu; HM với so sánh "≤" và "<" (cho phép đúng tại biên X, phần còn trống của "<" là X − tổng − bước tiền); hai cách hiểu CD2, kể cả khoản lịch sử 5.000.000 đ của người nhận NT; bộ đánh giá cổng theo bảng 3.5; bộ sinh hành động theo danh sách số tiền D6 (không có số ≤ 0); tìm kiếm trên các bộ luật nhỏ có đáp án tính tay; tìm kiếm có nhớ theo (trạng thái, số bước đã dùng) cho cùng kết quả với tìm không nhớ; cùng mức mất thì chọn chuỗi ít bước nhất; dừng sớm khi rút hết số dư vẫn giữ chuỗi ít bước nhất; rút gọn đối xứng người nhận cho cùng mức mất và cùng chuỗi với tìm không rút gọn; số bước "không giới hạn" vẫn kết thúc; D6 mặc định bắt đầu giờ 22 và cửa sổ ngày lịch đổi ở giờ 24; hành trình bắt đầu giờ 9, chạy tới hạn giờ 33, không bị cấu hình dò cắt; khoản 5.000.000 đ của NT không vào cửa sổ nào; phát lại |
 | `tests/acceptance` | Ví dụ 50.000.000 đ: fixture bộ luật R1–R3 của đặc tả mục 9 nạp theo F15 và cấu hình `SPIKE_50M`; phân bố mức mất, 3 lần cùng kết quả, mỗi lần ≤ 90 giây |
 | `tests/domain` | Resolver, tạo tổ hợp và cắt 64, áp tổ hợp cũ, mang chỗ AI khi giá trị trường không đổi so với phiên bản cha, bộ đọc số tiền (mọi dạng F2.7, F2.8, số tiền bị che nhầm thành "cần nhập lại"), che dữ liệu định danh (ba ví dụ F2.11, số đứng sau từ chỉ tiền, số đứng trước đơn vị tiền, dãy số dài đứng sau "từ" vẫn bị che), kiểm trích dẫn, phân loại câu, kiểm lược đồ bộ luật đội nạp |
 | `tests/ai` | Cổng AI với nhà cung cấp giả: một máy chủ HTTP giả theo giao thức chat completions tương thích OpenAI (cùng đường dẫn và dạng `response_format` như điểm cuối Gemini), không gọi mạng thật; timeout, sai lược đồ rồi đúng (lần thử lại không tính lượt), sai hai lần, sai một phần; giữ chỗ và hoàn lượt; khoản giữ chỗ tính theo đơn giá đầu vào và đầu ra với `max_tokens`; trường so sánh của HM đọc đúng từ "tối đa", "không quá", "dưới", "chưa tới" và để trống khi văn bản không nói |

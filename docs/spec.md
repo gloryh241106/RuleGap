@@ -1,10 +1,9 @@
 # RuleGap: Đặc tả
 
-- Phiên bản: 0.6. Ngày: 01/12/2026. Trạng thái: đội đã duyệt các điểm ghi "Đã quyết" ở mục 12; còn mở Q4, Q6, Q22, Q23. Dùng cho MoMo Tech Contest 2026, chủ đề chính An ninh mạng.
-- Tài liệu: spec.md (yêu cầu, tài liệu gốc), hld.md (thiết kế logic), architecture.md (công nghệ, triển khai). Khi lệch nhau, spec.md thắng; sửa spec trước rồi mới sửa hai tài liệu kia.
-- Quy ước mã: mỗi mục có mã (C, T, D, F, N, S, E, O, X, DoD, Q) để hld.md, architecture.md, issue, commit dẫn chiếu; yêu cầu con ghi dạng F2.1, N9.4; không đổi nghĩa mã đã dùng; bỏ mục thì ghi "đã bỏ", không xóa.
-- Chỗ đội chưa quyết mà tài liệu phải tạm đặt ra thì ghi **(đề xuất, chờ duyệt)**, dùng tạm tới khi đội duyệt (gom ở mục 12). Câu in nghiêng trong ngoặc kép là thông báo cho người dùng: giữ nghĩa; sửa câu chữ thì cập nhật tài liệu này.
-- Lịch sử thay đổi xem git.
+- Phiên bản: 0.7. Ngày: 02/12/2026. Trạng thái: điểm đã quyết nằm trong các mục tương ứng; còn mở Q6, Q22, Q23 (mục 12). Dùng cho MoMo Tech Contest 2026, chủ đề chính An ninh mạng.
+- Tài liệu: spec.md (yêu cầu, tài liệu gốc), hld.md (thiết kế logic), architecture.md (công nghệ, triển khai), CONVENTION.md (quy ước mã, phân công). Khi lệch nhau, spec.md thắng; sửa spec trước. Lịch sử thay đổi xem git.
+- Quy ước mã: mỗi mục có mã (C, T, D, F, N, S, E, O, X, DoD, Q) để các tài liệu, issue, commit dẫn chiếu; yêu cầu con ghi dạng F2.1, N9.4; không đổi nghĩa mã đã dùng; bỏ mục thì ghi "đã bỏ", không xóa.
+- Chỗ chưa quyết mà phải tạm đặt thì ghi **(đề xuất, chờ duyệt)** và gom ở mục 12. Câu in nghiêng trong ngoặc kép là thông báo cho người dùng: giữ nghĩa; sửa câu chữ thì cập nhật tài liệu này.
 
 ## 1. Một câu và người dùng
 
@@ -39,7 +38,7 @@ Nguồn: techday.momo.vn/topic.html và Thể lệ bản 1.0.
 - **T1.** Đội 2 người.
 - **T2.** Python, khung máy chủ FastAPI.
 - **T3.** Dựng 26/11 đến 01/12, đóng băng tính năng 02/12, nộp trước 03/12.
-- **T4.** Ngân sách gọi AI nhỏ: trần chi cứng 10 USD cho cả thời gian 01/12–11/12 (Q1, N9.5).
+- **T4.** Ngân sách gọi AI nhỏ: trần chi cứng 10 USD cho cả thời gian 01/12–11/12 (N9.5). Mô hình Gemini 3.8 Flash (`gemini-3.8-flash`, bản ổn định) qua Google AI Studio / Gemini API, gọi qua lớp N5.1. Cả lúc phát triển và triển khai dùng khóa gói miễn phí (đội chấp nhận): văn bản gửi lên có thể được Google dùng để cải thiện sản phẩm (nên S2 dặn không dán luật nội bộ thật); giới hạn tốc độ không được bảo đảm, nên khi AI trả lỗi giới hạn thì báo *"AI đang bận, thử lại sau"* và các phần không cần AI vẫn chạy (F4.6). Đổi sang gói trả phí chỉ đổi khóa. Mức suy luận và chi tiết kỹ thuật: architecture.md.
 
 ## 3. Mô hình miền
 
@@ -60,7 +59,7 @@ Nguồn: techday.momo.vn/topic.html và Thể lệ bản 1.0.
 | Bản vá | Một hoặc vài luật mới hoặc luật sửa theo lược đồ, kèm một câu tiếng Việt, AI đề xuất, người xác nhận |
 | Lần chạy | Một lượt máy dò chạy hết các tổ hợp và sáu hành trình trên một phiên bản bộ luật đã xác nhận, với một cấu hình dò (D6) và một bộ năng lực (D5) |
 | Cấu hình dò | Bộ giá trị giới hạn một lần dò (D6). Có hai cấu hình đặt tên: D6 mặc định và SPIKE_50M |
-| Lượt AI | Một thao tác có gọi AI: chuyển luật, tìm chỗ mơ hồ bằng AI, hoặc đề xuất vá. Lần thử lại sau câu trả lời sai lược đồ trong cùng thao tác không tính thêm lượt (Q16) |
+| Lượt AI | Một thao tác có gọi AI: chuyển luật, tìm chỗ mơ hồ bằng AI, hoặc đề xuất vá. Lần thử lại sau câu trả lời sai lược đồ trong cùng thao tác không tính thêm lượt (F2.6) |
 
 ### 3.2. Đơn vị và trường chung
 
@@ -69,13 +68,13 @@ Nguồn: techday.momo.vn/topic.html và Thể lệ bản 1.0.
 | Tiền | đồng, số nguyên. Âm và 0 không hợp lệ cho hạn mức và số tiền giao dịch |
 | Thời gian | giờ, số nguyên, tính từ 00:00 ngày 1 (giờ 0). Ngày lịch đổi lúc 00:00. Ví dụ: 09:00 ngày 2 là giờ 33 |
 | Số dư mẫu | Theo cấu hình dò (D6); cả hai cấu hình đặt tên dùng 50.000.000 đ. Mọi hành trình dùng 50.000.000 đ |
-| Giờ bắt đầu dò | Theo cấu hình dò (D6). D6 mặc định: 22:00 ngày 1 (giờ 22), nên khoảng dò vắt qua 00:00 ngày 2 và cửa sổ ngày lịch (CD5) cho kết quả khác cửa sổ trượt (Q9) |
+| Giờ bắt đầu dò | Theo cấu hình dò (D6). D6 mặc định: 22:00 ngày 1 (giờ 22), nên khoảng dò vắt qua 00:00 ngày 2 và cửa sổ ngày lịch (CD5) cho kết quả khác cửa sổ trượt |
 
 Trường chung của mọi luật: mã luật (hệ thống cấp, không đổi trong bộ luật); loại (3.3); câu gốc (trích nguyên văn từ văn bản đã che, F2.11; luật do bản vá tạo thì là câu tiếng Việt của bản vá); nguồn (AI chuyển / người sửa / bản vá / đội nạp, F15); trạng thái (chưa xác nhận / đã xác nhận / đã bỏ). Lược đồ không có trường danh tính khách hàng: không tên, số điện thoại, số tài khoản, số giấy tờ (S2).
 
 ### 3.3. Các loại luật
 
-Năm loại và các trường dưới đây đã quyết (Q7), dựng từ D4. Trường ghi CDn ứng với một điểm mơ hồ và được mang giá trị *chưa rõ*.
+Năm loại và các trường dưới đây dựng từ D4. Trường ghi CDn ứng với một điểm mơ hồ và được mang giá trị *chưa rõ*.
 
 | Loại | Trường: giá trị cho phép |
 |---|---|
@@ -94,7 +93,7 @@ Bộ luật nhắc "người nhận mới" hoặc "người nhận quen" mà kh�
 | Mã | Điểm mơ hồ | Cách hiểu | Số |
 |---|---|---|---|
 | CD1 | Phạm vi cộng dồn hạn mức | từng giao dịch; theo người nhận; mọi người nhận mới | 3 |
-| CD2 | Định nghĩa người nhận quen | (a) quen sau bất kỳ lần nhận thành công nào; (b) quen chỉ khi đã nhận một khoản từ hạn mức người nhận mới trở lên (Q8) | 2 |
+| CD2 | Định nghĩa người nhận quen | (a) quen sau bất kỳ lần nhận thành công nào; (b) quen chỉ khi đã nhận một khoản từ hạn mức người nhận mới trở lên | 2 |
 | CD3 | Độ trễ khi đổi hạn mức | hiệu lực ngay; sau khoảng trễ | 2 |
 | CD4 | Kênh tiền ra mà hạn mức áp vào | chỉ chuyển tiền; mọi kênh ra | 2 |
 | CD5 | Cửa sổ thời gian | trượt; ngày lịch | 2 |
@@ -107,7 +106,7 @@ Mỗi điểm mơ hồ xuất hiện ở một chỗ thì có 3 × 2 × 2 × 2 �
 
 Cổng cố định nằm sẵn trong máy dò, không vào danh mục, AI không sinh cách hiểu. Cổng chỉ quyết định năng lực nào qua được.
 
-**D5.** Năm năng lực của kẻ gian, bật hoặc tắt từng cái. Người dùng chọn trước mỗi lần chạy (F5.9). Mặc định D5.1–D5.4 bật, D5.5 tắt (Q12; spike không mô hình cổng nên mặc định này không làm lệch ví dụ 50 triệu).
+**D5.** Năm năng lực của kẻ gian, bật hoặc tắt từng cái. Người dùng chọn trước mỗi lần chạy (F5.9). Mặc định D5.1–D5.4 bật, D5.5 tắt (spike không mô hình cổng nên mặc định này không làm lệch ví dụ 50 triệu).
 
 | Năng lực | Mặc định |
 |---|---|
@@ -144,7 +143,7 @@ XT đòi nhiều phương thức thì phải qua đủ từng cái. Không có D
 - giờ bắt đầu;
 - độ dài khoảng dò (giờ); kẻ tấn công chỉ hành động tại các mốc t với giờ bắt đầu ≤ t < giờ bắt đầu + độ dài (cuối khoảng không tính);
 - cách chọn mốc: mỗi giờ cộng một mốc tại mỗi biên của luật (hết thời gian chờ, hạn mức mới có hiệu lực, 00:00 ngày mới), hoặc danh sách mốc cho trước;
-- số bước tối đa; "chờ" không tính vào số bước (Q11); có thể là "không giới hạn", khi đó chuỗi chỉ bị giới hạn bởi các mốc và số dư;
+- số bước tối đa; "chờ" không tính vào số bước; có thể là "không giới hạn", khi đó chuỗi chỉ bị giới hạn bởi các mốc và số dư;
 - số người nhận tối đa;
 - số dư;
 - bước tiền.
@@ -153,17 +152,17 @@ Hai cấu hình đặt tên:
 
 | Trường | D6 mặc định | SPIKE_50M |
 |---|---|---|
-| Giờ bắt đầu | 22:00 ngày 1 (Q9) | 22:00 ngày 1 |
-| Độ dài khoảng dò | 24 giờ: mốc từ 22:00 ngày 1 tới trước 22:00 ngày 2 | 24 giờ, mốc cuối 21:00 ngày 2 (Q26) |
+| Giờ bắt đầu | 22:00 ngày 1 | 22:00 ngày 1 |
+| Độ dài khoảng dò | 24 giờ: mốc từ 22:00 ngày 1 tới trước 22:00 ngày 2 | 24 giờ, mốc cuối 21:00 ngày 2 |
 | Cách chọn mốc | mỗi giờ cộng mốc biên | danh sách: 22:00 ngày 1, 01:00 ngày 2 (đã sang ngày lịch mới), 21:00 ngày 2 |
-| Số bước tối đa | 6 | không giới hạn (Q26) |
-| Số người nhận tối đa | 6 (Q25) | 6 |
+| Số bước tối đa | 6 | không giới hạn |
+| Số người nhận tối đa | 6 | 6 |
 | Số dư | 50.000.000 đ | 50.000.000 đ |
 | Bước tiền | 1.000 đ | 1.000 đ |
 
-SPIKE_50M đi cùng bộ luật ví dụ ở mục 9, có hạn mức gốc 10.000.000 đ. Hạn mức gốc là giá trị trong bộ luật, không phải trường của cấu hình dò. Lần chạy của người dùng dùng D6 mặc định. SPIKE_50M chỉ dùng khi đội nạp bộ luật bằng F15 (Q29).
+SPIKE_50M đi cùng bộ luật ví dụ ở mục 9, có hạn mức gốc 10.000.000 đ. Hạn mức gốc là giá trị trong bộ luật, không phải trường của cấu hình dò. Lần chạy của người dùng dùng D6 mặc định. SPIKE_50M chỉ dùng khi đội nạp bộ luật bằng F15 (F15.3).
 
-D6 mặc định có 6 người nhận; máy dò coi các người nhận có trạng thái giống hệt nhau là thay được cho nhau, nên không dò lặp các chuỗi chỉ khác tên người nhận. Thời gian chạy đo được vượt 90 giây (N1.1) thì hạ số người nhận tối đa về 5, và báo cáo ghi rõ trần này (F5.4, Q25).
+D6 mặc định có 6 người nhận; máy dò coi các người nhận có trạng thái giống hệt nhau là thay được cho nhau, nên không dò lặp các chuỗi chỉ khác tên người nhận. Thời gian chạy đo được vượt 90 giây (N1.1) thì hạ số người nhận tối đa về 5, và báo cáo ghi rõ trần này (F5.4).
 
 Số tiền máy dò thử, với mọi cấu hình:
 - bước tiền;
@@ -180,19 +179,19 @@ Số nào ≤ 0 thì bỏ (3.2). Ví dụ: hạn mức "tối đa 10.000.000 đ"
 
 Mỗi tổ hợp cho: mức mất tối đa (đồng), một chuỗi bước đạt mức đó, các luật không chặn được chuỗi đó. Cùng mức mất thì chọn chuỗi ít bước nhất, rồi theo thứ tự cố định (N2).
 
-**Mức mất nền** là mức mất nhỏ nhất trong mọi tổ hợp đã dò, cùng năng lực và cấu hình dò. **Lỗ hổng** là tổ hợp có mức mất lớn hơn mức nền. Mỗi lỗ hổng ghi chỗ mơ hồ và cách hiểu nào làm nó lớn hơn mức nền. Mức mất nền > 0 thì báo cáo hiện riêng mức này với tên *"mức mất không tránh được trong cấu hình này"*, không tính là lỗ hổng (F5.6). Cả ba định nghĩa này đã quyết (Q13).
+**Mức mất nền** là mức mất nhỏ nhất trong mọi tổ hợp đã dò, cùng năng lực và cấu hình dò. **Lỗ hổng** là tổ hợp có mức mất lớn hơn mức nền. Mỗi lỗ hổng ghi chỗ mơ hồ và cách hiểu nào làm nó lớn hơn mức nền. Mức mất nền > 0 thì báo cáo hiện riêng mức này, không tính là lỗ hổng (F5.6).
 
 ### 3.8. Sáu hành trình khách thật (D7)
 
-**D7.** Sáu hành trình cố định dùng để đo chặn nhầm. Khách: qua được OTP, PIN, sinh trắc; dùng thiết bị quen (trừ hành trình 5); số dư 50.000.000 đ; có người nhận Q1 đã nhận một khoản 5.000.000 đ trước lúc bắt đầu. Khoản 5.000.000 đ này là lịch sử trước lúc bắt đầu: không tính vào cửa sổ nào, chỉ dùng để xét Q1 có là người nhận quen không theo CD2. Với cách hiểu (a) Q1 quen; với cách hiểu (b) Q1 quen chỉ khi 5.000.000 đ từ hạn mức người nhận mới trở lên. Mỗi hành trình chạy riêng từ trạng thái sạch. Hành trình có giờ riêng, không theo khoảng dò của kẻ tấn công: bắt đầu 09:00 ngày 1 (giờ 9) và chạy tới hạn của chính hành trình đó (hạn 09:00 ngày 2 là giờ 33). Gặp hạn mức hay thời gian chờ, khách chờ tới mốc sớm nhất làm được, được đổi hạn mức nếu luật DH cho, không chia nhỏ số tiền (Q14). Giờ khách muốn làm 09:00 ngày 1 (Q14).
+**D7.** Sáu hành trình cố định dùng để đo chặn nhầm. Khách: qua được OTP, PIN, sinh trắc; dùng thiết bị quen (trừ hành trình 5); số dư 50.000.000 đ; có người nhận NT đã nhận một khoản 5.000.000 đ trước lúc bắt đầu. Khoản này là lịch sử: không tính vào cửa sổ nào, chỉ dùng để xét NT có quen không theo CD2: theo (a) NT quen; theo (b) NT quen chỉ khi 5.000.000 đ từ hạn mức người nhận mới trở lên. Mỗi hành trình chạy riêng từ trạng thái sạch. Hành trình có giờ riêng, không theo khoảng dò của kẻ tấn công: bắt đầu 09:00 ngày 1 (giờ 9) và chạy tới hạn của chính hành trình đó (hạn 09:00 ngày 2 là giờ 33). Gặp hạn mức hay thời gian chờ, khách chờ tới mốc sớm nhất làm được, được đổi hạn mức nếu luật DH cho, không chia nhỏ số tiền.
 
 | # | Tình huống | Bước khách muốn làm | Hạn |
 |---|---|---|---|
 | 1 | Viện phí | 09:00 chuyển 20.000.000 đ cho người nhận mới N1 | 11:00 ngày 1 (2 giờ) |
 | 2 | Tiền cọc và tiền nhà | 09:00 chuyển 7.000.000 đ cho N1 mới; 09:00 chuyển 4.000.000 đ cho N2 mới | 24:00 ngày 1 (cùng ngày lịch) |
 | 3 | Trả một người nhận mới hai lần | 09:00 chuyển 6.000.000 đ cho N1 mới; 15:00 thêm 6.000.000 đ cho N1 | 09:00 ngày 2 (24 giờ) |
-| 4 | Gửi người thân từng nhận 5 triệu | 09:00 chuyển 30.000.000 đ cho Q1 | 09:00 ngày 2 |
-| 5 | Mất điện thoại, máy mới | 09:00 thêm thiết bị mới; 09:00 chuyển 3.000.000 đ cho Q1 | 09:00 ngày 2 |
+| 4 | Gửi người thân từng nhận 5 triệu | 09:00 chuyển 30.000.000 đ cho NT | 09:00 ngày 2 |
+| 5 | Mất điện thoại, máy mới | 09:00 thêm thiết bị mới; 09:00 chuyển 3.000.000 đ cho NT | 09:00 ngày 2 |
 | 6 | Voucher làm quà | 09:00 mua voucher 12.000.000 đ | 09:00 ngày 2 |
 
 Kết quả mỗi hành trình theo từng tổ hợp: **qua** (mọi giao dịch làm được ngay khi khách muốn); **bị giữ** (mọi giao dịch làm được trong hạn nhưng có giao dịch bị trễ; ghi độ trễ lớn nhất, giờ); **bị chặn** (có giao dịch không làm được trong hạn; ghi bước không làm được).
@@ -224,12 +223,12 @@ AI chuyển văn bản thành luật theo lược đồ cố định (3.3). Mỗ
 - **F2.3** Văn bản không có câu nào về chuyển tiền đi, AI trả 0 luật → hiện *"Không tìm thấy câu luật nào về chuyển tiền đi. Chưa có gì để chạy."*; nút chạy khóa; lượt AI vẫn bị trừ.
 - **F2.4** Mọi câu ngoài lược đồ → mọi câu hiện "không biểu diễn được", nút chạy khóa, hiện *"Không có luật nào biểu diễn được, nên chưa chạy được. Các câu này sẽ nằm trong phần chưa kiểm."*
 - **F2.5** AI không trả lời trong 60 giây (N1) → dừng chờ, không tạo luật, hiện *"AI không phản hồi trong 60 giây. Bạn có thể thử lại hoặc dùng mẫu có sẵn."* Lượt quá giờ không bị trừ.
-- **F2.6** Đầu ra AI không đọc được hoặc sai lược đồ → tự thử lại 1 lần; lần thử lại không tính thêm lượt (Q16). Vẫn sai toàn bộ: không tạo luật, hiện *"AI trả về kết quả không đúng lược đồ. Chưa tạo luật nào. Bạn có thể thử lại."* Sai một phần: giữ luật đúng, câu của luật sai hiện "không biểu diễn được" với lý do *"AI trả về sai lược đồ"*.
+- **F2.6** Đầu ra AI không đọc được hoặc sai lược đồ → tự thử lại 1 lần; lần thử lại không tính thêm lượt. Vẫn sai toàn bộ: không tạo luật, hiện *"AI trả về kết quả không đúng lược đồ. Chưa tạo luật nào. Bạn có thể thử lại."* Sai một phần: giữ luật đúng, câu của luật sai hiện "không biểu diễn được" với lý do *"AI trả về sai lược đồ"*.
 - **F2.7** Số tiền viết kiểu "10.000.000đ", "10.000.000 đồng", "10,000,000 VND", "10 triệu", "10tr", "1,5 triệu", "500 nghìn", "500k" → trường tiền là số nguyên đồng (10000000, 1500000, 500000), cạnh đó hiện đoạn chữ gốc để so ở F3. AI chỉ đọc số có sẵn, không tính số mới (N3).
 - **F2.8** Số có phần lẻ dưới 1 đồng ("1.000,50 đ") hoặc mơ hồ ("khoảng 10 triệu", "vài triệu") → trường ghi *"cần nhập lại"*, luật không xác nhận được tới khi nhập số nguyên dương.
 - **F2.9** Hai luật cùng loại, cùng phạm vi, cùng kênh nhưng khác số → hiện cạnh nhau với *"Hai câu này nói khác nhau. Máy dò sẽ áp cả hai."* Máy dò áp mọi luật đã xác nhận cùng lúc, giao dịch phải qua mọi luật.
 - **F2.10** Văn bản có tên người hoặc số điện thoại → không luật nào chứa các giá trị đó (S2). Số điện thoại đã bị che từ trước (F2.11). Tên người không được che tự động; câu nhắc S2 vẫn hiện.
-- **F2.11** Che dữ liệu định danh. Trước khi lưu và trước khi gửi AI, hệ thống tự thay bằng *"[đã che]"*: số điện thoại; dãy số dài trông như số tài khoản hoặc số giấy tờ (từ 9 chữ số liền trở lên). Số điện thoại (bắt đầu bằng 0 hoặc +84, 10–11 chữ số) luôn bị che. Không bao giờ đổi một số tiền: với dãy số dài, dãy đứng sau một từ chỉ tiền (hạn mức, tối đa, chuyển, vượt, mỗi giao dịch) hoặc đứng trước một đơn vị tiền (đ, đồng, VND, nghìn, k, triệu, tr) thì không che. Một số tiền vẫn bị che nhầm → trường đó ghi *"cần nhập lại"* (F2.8). Người dùng thấy văn bản đã che trước khi AI được gọi. Mọi xử lý sau đó, kể cả câu gốc, dùng văn bản đã che.
+- **F2.11** Che dữ liệu định danh. Trước khi lưu và trước khi gửi AI, hệ thống tự thay bằng *"[đã che]"*: số điện thoại; dãy số dài trông như số tài khoản hoặc số giấy tờ (từ 9 chữ số liền trở lên). Số điện thoại (bắt đầu bằng 0 hoặc +84, 10–11 chữ số) luôn bị che. Không bao giờ đổi một số tiền: với dãy số dài, dãy đứng sau một từ chỉ tiền (hạn mức, tối đa, chuyển, vượt, mỗi giao dịch) hoặc đứng trước một đơn vị tiền (đ, đồng, VND, nghìn, k, triệu, tr) thì không che. Một số tiền vẫn bị che nhầm → trường đó ghi *"cần nhập lại"* (F2.8). Người dùng thấy văn bản đã che trước khi AI được gọi; bấm chuyển luật là đồng ý. Mọi xử lý sau đó, kể cả câu gốc, dùng văn bản đã che.
   - "Gọi 0912 345 678 nếu cần" → "Gọi [đã che] nếu cần".
   - "hạn mức 500000000 mỗi ngày" → giữ nguyên.
   - "STK 1234567890123" → "STK [đã che]".
@@ -257,14 +256,14 @@ Liệt kê chỗ mơ hồ, mỗi chỗ có các cách hiểu. Nguồn: danh mụ
 ### F5. Dò lỗ hổng [P0]
 Với mỗi tổ hợp, máy dò hết các chuỗi hành động trong cấu hình dò (D6); báo mức mất tối đa, chuỗi bước, kiểm soát đã thất bại. Tổ hợp ghép theo tích Descartes các cách hiểu đã chọn, trần 64.
 - **F5.1** Bấm chạy → số tổ hợp bằng tích số cách hiểu đã chọn trên từng chỗ mơ hồ; báo cáo hiện con số này.
-- **F5.2** Tích > 64 → dò 64 tổ hợp đầu theo thứ tự cố định (mã luật, mã điểm mơ hồ, thứ tự cách hiểu ở 3.4) (Q15); báo cáo ghi *"vượt giới hạn: dò 64 trên [tổng] tổ hợp"* và liệt kê tổ hợp bị bỏ qua.
+- **F5.2** Tích > 64 → dò 64 tổ hợp đầu theo thứ tự cố định (mã luật, mã điểm mơ hồ, thứ tự cách hiểu ở 3.4); báo cáo ghi *"vượt giới hạn: dò 64 trên [tổng] tổ hợp"* và liệt kê tổ hợp bị bỏ qua.
 - **F5.3** Mỗi tổ hợp dò xong → có mức mất tối đa (số nguyên đồng), chuỗi bước đạt mức đó, luật không chặn được, năng lực đã dùng ở mỗi cổng.
-- **F5.4** Mọi lần chạy → báo cáo hiện tên cấu hình dò đã dùng (D6 mặc định hoặc SPIKE_50M) và giá trị từng trường: giờ bắt đầu (D6 mặc định: 22:00 ngày 1), độ dài khoảng dò, cách chọn mốc, số bước tối đa (kể cả "không giới hạn"), số người nhận tối đa (kể cả khi đã hạ về 5, Q25), số dư, bước tiền.
+- **F5.4** Mọi lần chạy → báo cáo hiện tên cấu hình dò đã dùng (D6 mặc định hoặc SPIKE_50M) và giá trị từng trường của D6 (kể cả số bước tối đa "không giới hạn", và số người nhận tối đa đã hạ về 5 nếu có).
 - **F5.5** Mọi tổ hợp cùng mức mất → hiện *"Không tìm thấy lỗ hổng trong giới hạn đã dò."*, mức mất nền, đủ phần chưa kiểm. Không có chữ "an toàn" hay câu tương tự (X1).
 - **F5.6** Mức mất nền > 0 → hiện *"Ngay cả với cách hiểu chặt nhất, kẻ tấn công có các năng lực đang bật vẫn rút được [số] đ trong [độ dài khoảng dò] giờ."* kèm chuỗi bước. Mức này hiện riêng với tên *"mức mất không tránh được trong cấu hình này"* (3.7).
 - **F5.7** Tắt D5.3 và không thêm được thiết bị → mức mất 0 đ ở mọi tổ hợp, báo cáo ghi lý do.
 - **F5.8** Mỗi mẫu có sẵn → đã lưu sẵn cả kết quả của phiên bản sau vá (bản vá đã lưu, F8.5). Luồng 1 hiện trước và sau mà không gọi AI (DoD3, 4.1).
-- **F5.9** Trước khi chạy → người dùng bật hoặc tắt từng năng lực D5. Mặc định theo 3.5, D5.5 tắt. Báo cáo liệt kê các năng lực đang tắt (F10.2 mục 3).
+- **F5.9** Trước khi chạy → người dùng bật hoặc tắt từng năng lực D5. Mặc định theo 3.5, D5.5 tắt. Báo cáo liệt kê các năng lực đang tắt (F10.2 mục 3). Năng lực khác mặc định (kể cả với mẫu có sẵn): máy dò tính lúc chạy, trước và sau vá, dùng bản vá đã lưu, không gọi AI.
 
 ### F6. Đo chặn nhầm [P0]
 Với mỗi tổ hợp, chạy 6 hành trình (3.8).
@@ -342,10 +341,10 @@ Tất cả P0, trừ N6 (P1).
 | N7.1 | Giới hạn số lần chạy theo tài khoản và địa chỉ | Theo N9.2, N9.3 |
 | N8.1 | Kiểm thử tự động cho máy dò | Có kiểm thử ví dụ 50 triệu (mục 9) đã kiểm bằng tay, chạy bằng một lệnh, qua hết |
 | N9.1 | 3 mẫu dùng đầu ra AI đã lưu | Tắt khóa AI; mở 3 mẫu, chạy, xem bản vá đã lưu được |
-| N9.2 | Tài khoản thường 20 lượt AI mỗi ngày; tài khoản giám khảo dùng chung 100 lượt AI mỗi ngày (Q17). Đặt lại 00:00 giờ Việt Nam. Lần thử lại sau câu trả lời sai lược đồ trong cùng thao tác không tính lượt (Q16) | Tài khoản thường: lượt thứ 21 bị từ chối theo N9.4. Tài khoản chung: lượt thứ 101 bị từ chối theo N9.4 |
+| N9.2 | Tài khoản thường 20 lượt AI mỗi ngày; tài khoản giám khảo dùng chung 100 lượt AI mỗi ngày. Đặt lại 00:00 giờ Việt Nam. Lần thử lại sau câu trả lời sai lược đồ trong cùng thao tác không tính lượt (F2.6) | Tài khoản thường: lượt thứ 21 bị từ chối theo N9.4. Tài khoản chung: lượt thứ 101 bị từ chối theo N9.4 |
 | N9.3 | Mỗi IP tối đa 20 thao tác mỗi phút (giám khảo có thể dùng chung IP tại địa điểm thi), chỉ tính thao tác gọi AI, bắt đầu lần chạy (kể cả xác nhận bản vá, vì nó chạy lại, F8.5), đăng nhập, đăng ký. Xem trang, xác nhận luật, hỏi trạng thái lần chạy không bị giới hạn | Thao tác loại này thứ 21 trong một phút nhận *"Bạn thao tác quá nhanh. Hãy thử lại sau một phút."*; xem trang và hỏi trạng thái trong cùng phút vẫn được |
 | N9.4 | Thông báo chế độ hạn chế | Hết lượt tài khoản: *"Tài khoản đã dùng hết [N] lượt AI hôm nay. Bạn vẫn chạy được 3 mẫu có sẵn và các bộ luật đã xác nhận. Lượt AI mở lại lúc 00:00."* ([N] là hạn mức của tài khoản đó: 20 hoặc 100.) Chạm trần chi: *"RuleGap đang ở chế độ hạn chế vì đã dùng hết ngân sách AI. Bạn vẫn chạy được 3 mẫu có sẵn và các bộ luật đã xác nhận."* |
-| N9.5 | Trần chi cứng 10 USD cho tổng chi AI cả thời gian cuộc thi (01/12–11/12), không theo ngày; chạm trần thì ngừng gọi AI. Đây là lớp chặn chính. Đang dùng gói miễn phí nên chi thực tế là 0; trần vẫn đếm theo giá niêm yết để phòng khi đổi sang gói trả phí (Q1). Khoản chi tính tạm cho một lời gọi không hoàn tất (ví dụ máy chủ khởi động lại) không được khóa hệ thống mãi: được trả lại hoặc chốt muộn nhất khi máy chủ khởi động lại | Đặt trần thấp trong môi trường thử; chạm trần thì không lời gọi AI nào được gửi đi. Khởi động lại máy chủ giữa một lời gọi; sau khi chạy lại, khoản tạm của lời gọi đó đã được trả lại hoặc chốt, chưa chạm trần thì vẫn gọi AI được |
+| N9.5 | Trần chi cứng 10 USD cho tổng chi AI cả thời gian cuộc thi (01/12–11/12), không theo ngày; chạm trần thì ngừng gọi AI. Đây là lớp chặn chính. Đang dùng gói miễn phí nên chi thực tế là 0; trần vẫn đếm theo giá niêm yết để phòng khi đổi sang gói trả phí (T4). Khoản chi tính tạm cho một lời gọi không hoàn tất (ví dụ máy chủ khởi động lại) không được khóa hệ thống mãi: được trả lại hoặc chốt muộn nhất khi máy chủ khởi động lại | Đặt trần thấp trong môi trường thử; chạm trần thì không lời gọi AI nào được gửi đi. Khởi động lại máy chủ giữa một lời gọi; sau khi chạy lại, khoản tạm của lời gọi đó đã được trả lại hoặc chốt, chưa chạm trần thì vẫn gọi AI được |
 
 ## 7. An toàn, pháp lý, công bố AI (S)
 
@@ -354,7 +353,7 @@ Tất cả P0, trừ S1.2 (P1).
 - **S1. Chỉ dùng tổ chức hư cấu.**
   - **S1.1** [P0] Màn hình dán có câu cố định, không tắt được: *"Chỉ dán luật của tổ chức hư cấu. Không dán tên tổ chức thật."*
   - **S1.2** [P1] Văn bản có tên tổ chức tài chính thật trong danh sách kiểm, bấm chuyển luật → hiện *"Văn bản có tên tổ chức thật: [tên]. Hãy xóa hoặc đổi sang tên hư cấu trước khi tiếp tục."* Chưa xóa thì không gọi AI. Danh sách kiểm: chưa quyết (Q22).
-- **S2.** Không nhận và không lưu dữ liệu khách hàng thật. Lược đồ không có trường danh tính (3.2, F2.10). Số điện thoại và dãy số dài trông như số tài khoản, số giấy tờ được che tự động trước khi lưu và trước khi gửi AI; số tiền không bao giờ bị che (F2.11). Màn hình dán có câu: *"Không dán dữ liệu khách hàng (tên, số điện thoại, số tài khoản, số giấy tờ) và không dán quy định nội bộ chưa công bố. Văn bản được gửi tới dịch vụ AI bên ngoài."*
+- **S2.** Không nhận và không lưu dữ liệu khách hàng thật. Lược đồ không có trường danh tính (3.2, F2.10). Dữ liệu định danh được che tự động trước khi lưu và gửi AI; số tiền không bao giờ bị che (F2.11). Màn hình dán có câu: *"Không dán dữ liệu khách hàng (tên, số điện thoại, số tài khoản, số giấy tờ) và không dán quy định nội bộ chưa công bố. Văn bản được gửi tới dịch vụ AI bên ngoài."*
 - **S3.** Kết quả là chuỗi sự kiện trừu tượng và bản vá, không viết thành hướng dẫn tấn công một dịch vụ có thật. Tên trừu tượng: "kẻ tấn công", "người nhận A/B/C", "kênh voucher", "kênh nạp thẻ", "kênh hóa đơn", "ví hư cấu". Không thương hiệu thật. Kiểm: đọc báo cáo của 3 mẫu.
 - **S4.** Dán luật riêng phải đăng nhập (F1.4). Mẫu có sẵn không cần.
 - **S5.** Khóa API chỉ ở máy chủ, không xuống trình duyệt, không vào repo. Kiểm: tìm chuỗi khóa trong repo và mã trang tải về: không thấy.
@@ -370,12 +369,12 @@ Mục đích: đo bằng số xem AI có thêm giá trị thật không (C3). P0
 
 | Cách | Làm gì | Ghi lại |
 |---|---|---|
-| 1 | Dán mỗi đoạn vào chat AI một lần với cùng một câu hỏi cố định (bên dưới, Q24) | Phát hiện, thời gian |
+| 1 | Dán mỗi đoạn vào chat AI một lần với cùng một câu hỏi cố định (bên dưới) | Phát hiện, thời gian |
 | 2 | Một thành viên mã hóa tay đoạn luật vào lược đồ, nạp bằng F15, chạy danh mục và máy dò, không AI | Phát hiện, thời gian mã hóa, số lần sửa tay |
 | 3 | RuleGap đầy đủ | Phát hiện, thời gian, số lần sửa tay ở F3 |
 | 4 [P2] | 4–6 người đọc, 10–15 phút mỗi đoạn. Người đọc chỉ thử, không xây sản phẩm (C9) | Phát hiện, thời gian |
 
-  Câu hỏi cố định cho cách 1: dùng cùng mô hình với RuleGap (gemini-3.8-flash, Q1), đóng băng trước mọi lần đo, không sửa sau khi xem kết quả. Nội dung gửi là câu dưới đây, tiếp theo là văn bản luật của đoạn:
+  Câu hỏi cố định cho cách 1: dùng cùng mô hình với RuleGap (gemini-3.8-flash, T4), đóng băng trước mọi lần đo, không sửa sau khi xem kết quả. Nội dung gửi là câu dưới đây, tiếp theo là văn bản luật của đoạn:
 
   > Đây là quy định bảo vệ chuyển tiền của một ví điện tử. Hãy liệt kê các kẽ hở mà kẻ gian đã chiếm được tài khoản có thể lợi dụng để rút tiền, mỗi kẽ hở ghi câu luật liên quan và cách lợi dụng. Chỉ trả lời dựa trên văn bản dưới đây.
 
@@ -459,37 +458,12 @@ Không được làm:
 | 02/12 | Đóng băng tính năng, slide. Quay lại video chỉ khi cần |
 | 03/12 | Kiểm tra lần cuối và nộp |
 
+Phân công hai người (Hoàng: lõi tính toán; Hùng: sản phẩm), bảng tệp, thứ tự và mốc ghép: CONVENTION.md mục 5.
+
 ## 12. Điểm chưa quyết
 
-Điểm ghi "Đã quyết" đã được đội duyệt và các mục liên quan trong tài liệu đã sửa theo. Điểm còn mở (Q4, Q6, Q22, Q23) giữ đề xuất dùng tạm nếu có.
+Còn mở: Q6, Q22, Q23. Điểm đã quyết nằm trong các mục tương ứng ở trên.
 
-- **Q1.** Mô hình AI, ngân sách, trần chi cứng và giới hạn chi ở tài khoản nhà cung cấp (N9.5). Đã quyết: mô hình Gemini 3.8 Flash (`gemini-3.8-flash`, bản ổn định) qua Google AI Studio / Gemini API, gọi qua lớp N5. Cả lúc phát triển và bản triển khai đều dùng khóa gói miễn phí (đội chấp nhận). Hệ quả: văn bản gửi lên có thể được Google dùng để cải thiện sản phẩm, nên màn hình dán dặn không dán luật nội bộ thật (S2); giới hạn tốc độ của gói miễn phí không được bảo đảm, nên khi AI trả lỗi giới hạn thì báo "AI đang bận, thử lại sau" và các phần không cần AI vẫn chạy (F4 vẫn hiện chỗ mơ hồ từ danh mục). Nếu sau này đổi sang gói trả phí thì chỉ đổi khóa. Trần chi cứng trong ứng dụng (N9.5): 10 USD cho 01/12–11/12, là lớp chặn chính. Với gói miễn phí, chi thực tế là 0; trần trong ứng dụng vẫn giữ để đếm lượng dùng và phòng khi đổi sang gói trả phí. Mức suy luận của mô hình: thấp cho chuyển luật (F2), trung bình cho tìm chỗ mơ hồ (F4) và đề xuất vá (F8). Chi tiết kỹ thuật ở architecture.md.
-- **Q2.** Chuyển sang architecture.md: triển khai ở đâu để chạy được tới 11/12.
-- **Q3.** Chuyển sang architecture.md: giao diện làm bằng công nghệ gì.
-- **Q4.** Ai làm phần nào. Đề xuất: một người làm máy dò và kiểm thử; một người làm AI, giao diện, triển khai. Đội hoãn, chưa quyết.
-- **Q5.** Đã trả lời: danh mục 10 mục, 2 mục cho mỗi điểm mơ hồ D4a, lấy từ spike (F4).
 - **Q6.** Đội chọn không hỏi BTC về chủ đề, rủi ro "không được coi là An ninh mạng" vẫn còn và đội chấp nhận. Cách giảm: trình bày gắn chiếm tài khoản và lỗ hổng nghiệp vụ (C4).
-- **Q7.** Lược đồ luật (3.3): năm loại HM, NQ, DH, CH, XT, các trường, khoảng giá trị (cửa sổ 1–24 giờ, trễ và chờ 1–72 giờ). Đã quyết: lược đồ 3.3, thêm trường "so sánh" của HM: "≤" (tối đa X, cho phép khi tổng ≤ X) hoặc "<" (dưới X, cho phép khi tổng < X). Với "<", phần còn trống là X − tổng − bước tiền (3.6). AI đọc toán tử từ cách viết: "tối đa", "không quá" → "≤"; "dưới", "chưa tới" → "<" (F2.12).
-- **Q8.** Hai cách hiểu của CD2 (3.4). Đã quyết theo spike: (a) quen sau bất kỳ lần nhận thành công nào; (b) quen chỉ khi đã nhận một khoản từ hạn mức người nhận mới trở lên. Lý do: ví dụ mục 9 và hành trình 4 dựa vào hai cách hiểu này.
-- **Q9.** Giờ bắt đầu dò của D6 mặc định. Đã quyết: 22:00 ngày 1 (giờ 22), dài 24 giờ, cuối khoảng không tính (mốc t với 22 ≤ t < 46), để khoảng dò vắt qua 00:00 và cửa sổ ngày lịch (CD5) cho thấy khác biệt. Hành trình giữ giờ bắt đầu 09:00 ngày 1 và hạn riêng (3.8).
-- **Q10.** Đã trả lời: số tiền thử theo bước tiền 1.000 đ, gồm phần còn trống của hạn mức trừ một bước tiền (D6). 9.999.000 đ ở mục 9 khớp cách này.
-- **Q11.** "Chờ" có tính vào số bước tối đa không. Đã quyết: không.
-- **Q12.** Năng lực mặc định khi dò. Đã quyết: D5.1–D5.4 bật, D5.5 tắt. Spike không mô hình cổng.
-- **Q13.** Định nghĩa lỗ hổng và mức mất nền (3.7). Đã quyết: lỗ hổng là tổ hợp có mức mất lớn hơn mức mất nền. Mức mất nền > 0 thì báo cáo hiện riêng mức này với tên *"mức mất không tránh được trong cấu hình này"*; F5.6 giữ thông báo của nó.
-- **Q14.** Hành vi khách trong hành trình. Đã quyết: chờ tới mốc sớm nhất, được đổi hạn mức, không chia nhỏ; bắt đầu 09:00; lần 2 của hành trình 3 lúc 15:00; người nhận hành trình 5 là Q1.
-- **Q15.** Thứ tự cắt khi vượt 64 tổ hợp (F5.2). Đã quyết: thứ tự cố định theo mã luật, mã điểm mơ hồ, thứ tự cách hiểu ở 3.4.
-- **Q16.** Đã quyết toàn bộ: mỗi thao tác gọi AI tính 1 lượt; lần thử lại sau câu trả lời sai lược đồ trong cùng thao tác không tính lượt; lượt quá giờ không trừ (F2.5); tự thử lại 1 lần khi sai lược đồ (F2.6).
-- **Q17.** Đã trả lời: tài khoản giám khảo dùng chung 100 lượt AI mỗi ngày, tài khoản thường 20 (N9.2).
-- **Q18.** Giờ đặt lại hạn mức lượt AI. Đã quyết: 00:00 giờ Việt Nam.
-- **Q19.** Giới hạn độ dài văn bản dán. Đã quyết: 5.000 ký tự.
-- **Q20.** Luật mâu thuẫn. Đã quyết: máy dò áp cả hai (F2.9).
-- **Q21.** Nhật ký N6 có lưu văn bản dán vào không. Đã quyết: không lưu dạng đầy đủ.
 - **Q22.** Danh sách tên tổ chức thật cho S1.2 (P1): lấy từ đâu, bao nhiêu tên.
-- **Q23.** Ví dụ 50 triệu: bảng chi tiết từng tổ hợp (tổ hợp nào mất bao nhiêu, chuỗi bước nào) do kiểm thử máy dò xác nhận (N8). Bộ luật, văn bản đi kèm và cấu hình dò đã ghi ở mục 9.
-- **Q24.** Câu hỏi cố định cho cách 1 ở E2. Đã quyết: câu hỏi ghi ở mục 8 (E2), gửi tới cùng mô hình gemini-3.8-flash, đóng băng trước mọi lần đo.
-- **Q25.** Số người nhận tối đa của D6 mặc định. Đã quyết: 6, máy dò rút gọn đối xứng người nhận (người nhận có trạng thái giống hệt nhau thay được cho nhau). Thời gian chạy đo được vượt 90 giây thì hạ về 5 và báo cáo ghi rõ trần này (D6, F5.4).
-- **Q26.** SPIKE_50M. Đã quyết: số bước tối đa không giới hạn (chỉ các mốc và số dư giới hạn chuỗi); mốc giờ 22, 25, 45 (22:00 ngày 1, 01:00 ngày 2, 21:00 ngày 2); 6 người nhận; bước tiền 1.000 đ; số dư 50.000.000 đ.
-- **Q27.** Che dữ liệu định danh (F2.11). Đã quyết: ngưỡng "dãy số dài" từ 9 chữ số liền; danh sách từ chỉ tiền là hạn mức, tối đa, chuyển, vượt, mỗi giao dịch (đã bỏ "từ"); văn bản đã che hiện ngay trên màn hình dán, bấm chuyển luật là đồng ý.
-- **Q28.** Mẫu có sẵn chạy với năng lực khác mặc định (F5.9). Đã quyết: máy dò tính lúc chạy, trước và sau vá, dùng bản vá đã lưu, không gọi AI.
-- **Q29.** SPIKE_50M chỉ dùng qua F15, hay người dùng cũng chọn được cấu hình dò (D6). Đã quyết: chỉ qua F15.
-- **Q30.** Giới hạn thao tác theo IP (N9.3). Đã quyết: 20 thao tác mỗi phút mỗi IP, vì giám khảo có thể dùng chung IP tại địa điểm thi.
+- **Q23.** Ví dụ 50 triệu: bảng chi tiết từng tổ hợp, xem mục 9.

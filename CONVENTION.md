@@ -1,6 +1,6 @@
 # RuleGap: Quy ước làm việc
 
-Phiên bản: 1.0. Ngày: 02/12/2026.
+Phiên bản: 1.2. Ngày: 02/12/2026.
 
 Tài liệu này là luật chung khi viết mã, dù người viết là thành viên đội hay AI. Thứ tự ưu tiên khi các tài liệu nói khác nhau: `docs/spec.md` > `docs/hld.md` > `docs/architecture.md` > tài liệu này. Muốn làm khác quy ước thì sửa tài liệu này trước, trong một commit riêng, rồi mới sửa mã.
 
@@ -37,22 +37,18 @@ Sửa lỗi chính tả thì không tăng phiên bản.
 
 ### 1.4. Git
 
-- Nhánh `main` luôn chạy được và qua `deploy/predeploy.sh`. Không ai push thẳng lên `main`.
-- Mỗi việc làm trên một nhánh riêng, đặt tên `<loại>/<việc-ngắn>`. Ví dụ: `feat/engine-search`, `fix/masking-amount`, `test/fixture-50m`, `docs/convention`.
+- Đội push thẳng lên `main` để đi nhanh. Vì vậy `main` phải luôn chạy được: trước mỗi lần push, chạy `git pull --rebase origin main`, rồi `deploy/predeploy.sh`, qua mới push.
+- Việc dài hoặc dễ hỏng thì được làm trên nhánh riêng, đặt tên `<loại>/<việc-ngắn>`. Ví dụ: `feat/engine-search`, `fix/masking-amount`.
 - Commit theo Conventional Commits, mô tả viết tiếng Anh, ngắn, ở thì hiện tại:
   - Dạng: `<loại>(<phạm vi>): <mô tả>`.
   - Loại: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`.
   - Phạm vi là tên thư mục trong `rulegap/`, ví dụ `feat(engine): add recipient symmetry reduction`.
   - Nếu commit làm theo một mục cụ thể của spec, ghi mã mục ở thân commit, ví dụ `Implements F2.7, F2.8`.
-- Mỗi lần mở pull request vào `main`:
-  - Trước khi mở: rebase lên `main` mới nhất, rồi chạy `deploy/predeploy.sh` và phải qua.
-  - Merge kiểu squash.
-  - Người còn lại xem qua rồi duyệt. Gần hạn chót, nếu người kia không trả lời trong 30 phút, được tự merge khi predeploy đã qua. Riêng `engine/` và `domain/` luôn phải có người kia duyệt.
+- Thay đổi ở `engine/`, `domain/schema.py` và `engine/types.py` thì nhắn người kia xem qua sau khi push; thấy sai thì sửa ngay bằng commit mới, không viết lại lịch sử.
 - Không commit:
   - `.env`, khóa API, tệp `*.db`;
   - thư mục `__pycache__`, `.venv`;
   - mã spike.
-- Mã nào lấy lại từ spike thì phải ghi vào README, mục tài sản có trước (C8).
 
 ---
 
@@ -126,7 +122,7 @@ Thêm hai nguyên tắc:
   def test_f2_7_parses_trieu_with_comma(): ...
   ```
 - **Máy dò viết test trước** (TDD), vì sai ở đây làm sai mọi con số trong báo cáo. Bắt đầu từ các bộ luật nhỏ có đáp án tính tay, rồi tới ví dụ 50 triệu (spec mục 9).
-- Ví dụ 50.000.000 đ (`tests/acceptance`) là kiểm thử quan trọng nhất. Test này trượt thì không merge, không triển khai.
+- Ví dụ 50.000.000 đ (`tests/acceptance`) là kiểm thử quan trọng nhất. Test này trượt thì không push, không triển khai.
 - Sửa một lỗi thì thêm một test tái hiện lỗi đó trước khi sửa.
 
 ### 3.2. Đồ giả
@@ -144,7 +140,7 @@ Thêm hai nguyên tắc:
   - Không nên: `test_search_2`.
 - Mỗi test theo ba phần: chuẩn bị, chạy, kiểm. Mỗi test kiểm một hành vi.
 
-### 3.4. Trước khi merge
+### 3.4. Trước khi push
 
 `deploy/predeploy.sh` phải qua. Script này chạy theo thứ tự:
 
@@ -215,9 +211,9 @@ Docstring đầu mỗi use case ghi tên HLD tương ứng, ví dụ `"""HLD: Ch
 ### 4.3. Chú thích
 
 - Chú thích giải thích lý do, không giải thích mã đang làm gì. Viết tiếng Việt hoặc tiếng Anh đều được.
-- Chỗ nào làm theo một quyết định của spec thì ghi mã quyết định đó. Ví dụ:
+- Chỗ nào làm theo một mục của spec thì ghi mã mục đó. Ví dụ:
   ```python
-  # Q9: bắt đầu giờ 22 để cửa sổ dò qua nửa đêm
+  # D6: bắt đầu giờ 22 để cửa sổ dò qua nửa đêm
   ```
 - Mỗi chỗ cố ý làm tạm thì ghi `# shortcut: <lý do>`. Trước khi gắn tag `v1.0.0`, rà lại tất cả các chỗ này.
 
@@ -243,20 +239,70 @@ Docstring đầu mỗi use case ghi tên HLD tương ứng, ví dụ `"""HLD: Ch
 
 ---
 
-## 5. Tránh xung đột khi hai người cùng code
+## 5. Phân công và tránh xung đột
 
-- **Mỗi thư mục chỉ một người sửa tại một thời điểm.**
-  - Trước khi bắt đầu, nhắn trong nhóm: "mình nhận `engine/search.py`". Xong thì nhắn trả.
-  - Việc chia người cụ thể sẽ quyết sau (spec Q4).
-- **Các tệp dùng chung dễ xung đột:**
-  - Tệp: `settings.py`, `storage/models.py`, `web/texts.py`, `requirements*.txt`, `pyproject.toml`.
-  - Mỗi commit chỉ thêm dòng mới, không sắp xếp lại hay định dạng lại cả tệp.
-  - Tách thay đổi ở các tệp này thành pull request nhỏ, merge sớm.
-- **Hợp đồng giữa các lớp chốt trước khi code hai bên.** Chữ ký `tim_kiem`, `mo_phong`, `phat_lai` (HLD) và kiểu dữ liệu trong `engine/types.py` được merge trước, dưới dạng hàm rỗng có chú thích kiểu. Sau đó mỗi người code một phía. Đổi chữ ký thì báo người kia.
-- **Rebase thường xuyên:** ít nhất mỗi lần bắt đầu phiên làm việc, và mỗi khi người kia vừa merge.
-- **Pull request nhỏ:** dưới khoảng 400 dòng thay đổi, không tính test.
+### 5.1. Ai giữ tệp nào
 
----
+Chia theo lớp mã, hai người cùng chốt hợp đồng chung (5.2) trước khi tách. Mỗi tệp có đúng một người giữ; người kia muốn sửa thì nhắn trước.
+
+| | **Người A: lõi tính toán** | **Người B: sản phẩm** |
+|---|---|---|
+| Mã | `engine/*`; `domain/{combos, resolver, baseline, regression, scan, catalog, merge}.py` | `domain/{draft, confirm, money_parser, sentences, quote_check, masking}.py`; `ai/`, `access/`, `storage/`, `app/`, `web/`, `settings.py`, `deploy/` |
+| Dữ liệu | `seed/` (3 bộ luật mẫu kèm bản vá đã lưu) | |
+| Kiểm thử | `tests/engine`, `tests/acceptance`, test của các tệp `domain` mình giữ | `tests/ai`, `tests/app`, `tests/test_imports.py`, test của các tệp `domain` mình giữ |
+| Sau khi kiểm thử 50 triệu qua | Nhận thêm việc từ phía B, ưu tiên `propose_patches` (F8) hoặc trang báo cáo | |
+
+Người A: **Hoàng**. Người B: **Hùng**.
+
+### 5.2. Bước 0: hợp đồng chung (hai người làm cùng, trước khi tách)
+
+Năm thứ dưới đây là điểm nối giữa hai nửa. Hai người viết chung, push lên `main` dưới dạng kiểu dữ liệu và hàm rỗng có chú thích kiểu, rồi mới tách ra làm riêng.
+
+1. `engine/types.py`: luật, trạng thái, hành động, `ScanConfig`, kết quả của máy dò.
+2. `domain/schema.py`: lược đồ bộ luật. Dùng chung cho `seed/`, F15, bản vá và đầu ra chuyển luật của AI.
+3. Dạng kết quả của một lần chạy: mức mất theo tổ hợp, lỗ hổng, chuỗi bước, hành trình bị chặn nhầm, phần chưa kiểm. B lưu và hiển thị nó.
+4. Chữ ký `domain.scan.scan_combo(...)`: điểm duy nhất phía B gọi vào máy dò, qua `app/runner.py`.
+5. Mô hình `Ambiguity` (chỗ mơ hồ): dùng chung cho `catalog` và đầu ra tìm chỗ mơ hồ của AI.
+
+Các tệp hợp đồng này là của chung: ai cần sửa thì báo người kia, sửa trong một commit riêng và push ngay.
+
+### 5.3. Làm sao để không phải chờ nhau
+
+- Trước bước ghép, mỗi người dùng đồ giả của phía kia, đúng dạng đã chốt ở 5.2:
+  - B dùng `scan_combo` giả trả kết quả cố định, `catalog` giả, và một bộ luật mẫu tạm viết tay.
+  - A tự tạo danh sách câu trong test.
+- `catalog` nhận danh sách câu qua tham số, không import `sentences.py`.
+- Kiểm thử 50 triệu gọi thẳng hàm kiểm lược đồ trong `domain`, không đi qua route F15.
+- Điểm duy nhất phải chờ nhau là bước ghép: `app/runner.py` chuyển từ `scan_combo` giả sang thật.
+
+### 5.4. Thứ tự và mốc
+
+| Thứ tự | A | B |
+|---|---|---|
+| 0 | Hợp đồng chung (5.2), làm cùng B | Hợp đồng chung (5.2), làm cùng A |
+| 1 | Hàm đánh giá luật HM/NQ/DH/CH/XT và các cách hiểu CD1–CD5, kèm test | Khung FastAPI, `storage`, đăng nhập; Docker và Caddy lên VPS sớm |
+| 2 | Tìm kiếm vét cạn và các phép cắt giảm. Cho qua kiểm thử 50 triệu | `ai/gateway`, `ai/adapter`, máy chủ AI giả; chuyển luật (F2) cùng các tệp `domain` của B |
+| 3 | Mô phỏng 6 hành trình, phát lại, mức mất nền, tạo tổ hợp, `catalog`, `merge` | Xác nhận luật, chọn cách hiểu, trang báo cáo (dùng kết quả giả) |
+| 4 | 3 bộ luật mẫu trong `seed/` | Lượt dùng, trần chi, giới hạn IP, F15, đề xuất vá |
+| 5 | Ghép và chạy hết luồng trên 3 mẫu, làm cùng B | Ghép và chạy hết luồng trên 3 mẫu, làm cùng A |
+
+- **Tối 02/12:** A có kiểm thử 50 triệu qua. B có trang chạy được trên VPS, dù còn dùng kết quả giả.
+- **Trưa 03/12:** ghép xong, demo được 3 mẫu từ đầu tới báo cáo.
+- **Chiều 03/12:** chỉ sửa lỗi, quay video, viết README, gắn tag `v1.0.0`.
+- Trưa 03/12 chưa ghép xong thì cắt theo thứ tự:
+  1. Toàn bộ P1.
+  2. Đề xuất vá bằng AI. Giữ bản vá đã lưu sẵn trong `seed/`.
+  3. Tìm chỗ mơ hồ bằng AI. Giữ danh mục.
+
+  Máy dò và kiểm thử 50 triệu không được cắt.
+
+### 5.5. Tệp dùng chung
+
+- `requirements*.txt`, `pyproject.toml`, `tests/conftest.py`, `storage/models.py`, `web/texts.py` dễ bị cả hai người cùng sửa.
+  - Chỉ thêm dòng mới. Không sắp xếp lại, không định dạng lại cả tệp.
+  - Chỉ chạy `ruff format` trên tệp mình vừa sửa, không chạy cho cả repo.
+  - Push sớm, đừng giữ lâu trên máy.
+- `ENGINE_VERSION` băm cả `domain/`. Vì vậy khi B sửa các tệp `domain` của mình, các lần chạy mẫu sẽ được tính lại lúc khởi động. Việc này đúng, không cần tránh.
 
 ## 6. Code cùng AI
 
@@ -274,17 +320,17 @@ Docstring đầu mỗi use case ghi tên HLD tương ứng, ví dụ `"""HLD: Ch
 
 | Mốc | Quy tắc |
 |---|---|
-| 02/12 (khóa tính năng) | Sau ngày này chỉ merge `fix`, `test`, `docs`. Không thêm tính năng mới |
+| 02/12 (khóa tính năng) | Áp dụng sau khi P0 xong và ghép xong (trưa 03/12): từ đó chỉ push `fix`, `test`, `docs` |
 | 03/12, 23:59:59 | Gắn tag `v1.0.0`, triển khai lần cuối |
 | 03/12 → 11/12 | Không sửa mã, không triển khai. Máy chủ chạy nguyên trạng |
 
 ---
 
-## 8. Danh sách kiểm trước khi merge
+## 8. Danh sách kiểm trước khi push
 
-- [ ] Rebase lên `main` mới nhất.
+- [ ] `git pull --rebase origin main`.
 - [ ] `deploy/predeploy.sh` qua.
 - [ ] Mỗi tiêu chí spec vừa làm có test, tên test ghi mã mục.
 - [ ] Không có khóa, `print`, mã chết, hay TODO không có lý do.
-- [ ] Nếu đổi thiết kế: đã cập nhật hld hoặc architecture trong cùng pull request.
+- [ ] Nếu đổi thiết kế: đã cập nhật hld hoặc architecture trong cùng commit.
 - [ ] Nếu dùng lại mã spike: đã ghi vào README (C8).

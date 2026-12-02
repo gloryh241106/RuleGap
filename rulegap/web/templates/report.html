@@ -42,7 +42,7 @@
     <tr>
       <td class="num">{{ g.loss|money }}</td>
       <td>{% for c in g.culprits %}<div>{{ c.rule_code }} {{ c.dimension }}: {{ value_label("", c.reading) }} <span class="muted">({{ c.sources|sources }})</span></div>{% endfor %}</td>
-      <td>{% set steps = g.steps %}{% include "_steps.html" %}</td>
+      <td><details><summary>{{ g.steps|length }} bước</summary>{% set steps = g.steps %}{% include "_steps.html" %}</details></td>
       <td>{{ g.unblocked_rules|join(", ") or t.NONE }}</td>
       <td><a href="/runs/{{ view.run_id }}/combos/{{ g.combo_index }}">Phát lại</a></td>
     </tr>
@@ -122,24 +122,45 @@
     <p>Lần chạy sau vá: {{ cmp.after_status or "chưa có" }}.{% if cmp.after_run_id %} <a href="/runs/{{ cmp.after_run_id }}">Mở</a>{% endif %}</p>
   {% else %}
   <p><a href="/runs/{{ cmp.before_run_id }}">Lần chạy trước vá</a> · <a href="/runs/{{ cmp.after_run_id }}">Lần chạy sau vá</a></p>
-  <table class="compact">
-    <thead><tr><th>Tổ hợp cũ</th><th>Mức mất trước</th><th>Mức mất sau</th><th>Hành trình trước</th><th>Hành trình sau</th><th></th></tr></thead>
-    <tbody>
-    {% for r in cmp.rows %}
-    <tr class="{{ 'tradeoff' if r.tradeoff_journeys }}">
-      <td>{{ r.combo|combo }}</td>
-      <td class="num">{{ r.loss_before|money }}</td>
-      <td class="num">{{ r.loss_after|money }}</td>
-      <td>{% for j in r.journeys_before %}<div>{{ j.journey_no }}: {{ j|journey }}</div>{% endfor %}</td>
-      <td>{% for j in r.journeys_after %}<div>{{ j.journey_no }}: {{ j|journey }}</div>{% endfor %}</td>
-      <td>{% if r.tradeoff_journeys %}<span class="badge warn">{{ t.TRADEOFF }}</span> hành trình {{ r.tradeoff_journeys|join(", ") }}{% endif %}</td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  {% set ns = namespace(lower=0, same=0, tradeoff=0) %}
+  {% for r in cmp.rows %}
+    {% if r.loss_after < r.loss_before %}{% set ns.lower = ns.lower + 1 %}{% elif r.loss_after == r.loss_before %}{% set ns.same = ns.same + 1 %}{% endif %}
+    {% if r.tradeoff_journeys %}{% set ns.tradeoff = ns.tradeoff + 1 %}{% endif %}
+  {% endfor %}
+  <p>Trên {{ cmp.rows|length }} tổ hợp cũ: mức mất giảm ở {{ ns.lower }}, không đổi ở {{ ns.same }}.
+    {% if ns.tradeoff %}<span class="badge warn">{{ t.TRADEOFF }}</span> ở {{ ns.tradeoff }} tổ hợp.{% endif %}</p>
+  <details {% if cmp.rows|length <= 8 %}open{% endif %}>
+    <summary>Bảng trước và sau theo từng tổ hợp cũ</summary>
+    <table class="compact">
+      <thead><tr><th>Tổ hợp cũ</th><th>Mức mất trước</th><th>Mức mất sau</th><th>Hành trình thay đổi</th></tr></thead>
+      <tbody>
+      {% for r in cmp.rows %}
+      <tr class="{{ 'tradeoff' if r.tradeoff_journeys }}">
+        <td>{{ r.combo|combo }}</td>
+        <td class="num">{{ r.loss_before|money }}</td>
+        <td class="num">{{ r.loss_after|money }}</td>
+        <td>
+          {% set changed = namespace(any=false) %}
+          {% for j in r.journeys_before %}{% set a = r.journeys_after[loop.index0] %}
+            {% if (j|journey) != (a|journey) %}{% set changed.any = true %}
+            <div>{{ j.journey_no }}: {{ j|journey }} → {{ a|journey }}{% if j.journey_no in r.tradeoff_journeys %} <span class="badge warn">{{ t.TRADEOFF }}</span>{% endif %}</div>
+            {% endif %}
+          {% endfor %}
+          {% if not changed.any %}<span class="muted">không đổi</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
   {% if cmp.regression %}
+  {% set open_cases = cmp.regression|selectattr("still_open")|list %}
   <h3>Ca hồi quy</h3>
-  <ul class="list">{% for c in cmp.regression %}<li>{{ c.loss|money }} · {{ c.combo|combo }}: <strong>{{ t.REGRESSION[c.still_open] }}</strong></li>{% endfor %}</ul>
+  <p>{{ cmp.regression|length }} ca: {{ open_cases|length }} {{ t.REGRESSION[True] }}, {{ cmp.regression|length - open_cases|length }} {{ t.REGRESSION[False] }}.</p>
+  <details {% if cmp.regression|length <= 8 %}open{% endif %}>
+    <summary>Từng ca</summary>
+    <ul class="list">{% for c in cmp.regression %}<li>{{ c.loss|money }} · {{ c.combo|combo }}: <strong>{{ t.REGRESSION[c.still_open] }}</strong></li>{% endfor %}</ul>
+  </details>
   {% endif %}
   {% endif %}
   {% endif %}

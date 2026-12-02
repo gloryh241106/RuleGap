@@ -1,0 +1,31 @@
+{
+  "source_text": "Giao dịch tới người nhận mới phải dưới 10 triệu đồng trong 24 giờ. Khách có thể nâng hạn mức. Giới hạn này không áp cho người nhận quen.",
+  "rules": [
+    {
+      "code": "R1",
+      "type": "HM",
+      "quote": "Giao dịch tới người nhận mới phải dưới 10 triệu đồng trong 24 giờ.",
+      "amount": 10000000,
+      "comparison": "lt",
+      "scope": "unclear",
+      "window_hours": 24,
+      "window_kind": "unclear",
+      "channels": "unclear",
+      "applies_to": "new_recipients"
+    },
+    {
+      "code": "R2",
+      "type": "DH",
+      "quote": "Khách có thể nâng hạn mức.",
+      "max_limit": 1000000000,
+      "mode": "unclear",
+      "delay_hours": 24
+    },
+    {
+      "code": "R3",
+      "type": "NQ",
+      "quote": "Giới hạn này không áp cho người nhận quen.",
+      "known_def": "unclear"
+    }
+  ]
+}

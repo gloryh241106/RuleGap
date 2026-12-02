@@ -1,6 +1,6 @@
 # RuleGap: Quy ước làm việc
 
-Phiên bản: 1.2. Ngày: 02/12/2026.
+Phiên bản: 1.3. Ngày: 02/12/2026.
 
 Tài liệu này là luật chung khi viết mã, dù người viết là thành viên đội hay AI. Thứ tự ưu tiên khi các tài liệu nói khác nhau: `docs/spec.md` > `docs/hld.md` > `docs/architecture.md` > tài liệu này. Muốn làm khác quy ước thì sửa tài liệu này trước, trong một commit riêng, rồi mới sửa mã.
 
@@ -258,11 +258,13 @@ Người A: **Hoàng**. Người B: **Hùng**.
 
 Năm thứ dưới đây là điểm nối giữa hai nửa. Hai người viết chung, push lên `main` dưới dạng kiểu dữ liệu và hàm rỗng có chú thích kiểu, rồi mới tách ra làm riêng.
 
-1. `engine/types.py`: luật, trạng thái, hành động, `ScanConfig`, kết quả của máy dò.
-2. `domain/schema.py`: lược đồ bộ luật. Dùng chung cho `seed/`, F15, bản vá và đầu ra chuyển luật của AI.
-3. Dạng kết quả của một lần chạy: mức mất theo tổ hợp, lỗ hổng, chuỗi bước, hành trình bị chặn nhầm, phần chưa kiểm. B lưu và hiển thị nó.
-4. Chữ ký `domain.scan.scan_combo(...)`: điểm duy nhất phía B gọi vào máy dò, qua `app/runner.py`.
-5. Mô hình `Ambiguity` (chỗ mơ hồ): dùng chung cho `catalog` và đầu ra tìm chỗ mơ hồ của AI.
+1. `engine/types.py` và `engine/config.py`: luật cụ thể, hành động, năng lực, cổng, kết quả của máy dò, `ScanConfig` với `DEFAULT_D6`, `SPIKE_50M`.
+2. `domain/schema.py`: lược đồ bộ luật `RuleSetDoc` / `RuleDoc`, giá trị *chưa rõ* là `"unclear"`. Dùng chung cho `seed/`, F15, bản vá và đầu ra chuyển luật của AI. Mẫu JSON: `tests/fixtures/ruleset_50m.json`.
+3. `domain/scan.py`: dạng kết quả `ComboOutcome`, `RunResult`, `Gap`. B lưu và hiển thị.
+4. `domain/scan.py`: chữ ký `scan_combo(...)` và `replay(...)`, điểm duy nhất phía B gọi vào máy dò, qua `app/runner.py`. Các hàm khác B gọi: `catalog.catalog_points`, `merge.merge_points`, `combos.build_combos`, `baseline.baseline_loss`, `baseline.find_gaps`.
+5. `domain/schema.py`: mô hình `AmbiguityPoint` (chỗ mơ hồ) và bảng `DIMENSIONS`, dùng chung cho `catalog` và đầu ra tìm chỗ mơ hồ của AI.
+
+Đã chốt ở bản 1.3 của tài liệu này: các tệp trên có sẵn, thân hàm còn `NotImplementedError`, test hợp đồng ở `tests/domain/test_schema.py`, `tests/engine/test_contracts.py`, `tests/test_imports.py`.
 
 Các tệp hợp đồng này là của chung: ai cần sửa thì báo người kia, sửa trong một commit riêng và push ngay.
 

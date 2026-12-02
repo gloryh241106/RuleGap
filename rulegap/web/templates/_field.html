@@ -1,0 +1,27 @@
+{# Một trường của luật nháp: ô nhập theo loại trường (F3.2), giá trị AI và đoạn chữ gốc. #}
+{% set fid = rule.code ~ "-" ~ f.name %}
+<div class="field {% if f.blocking %}blocking{% endif %}">
+  <label for="{{ fid }}">{{ field_label(f.name, rule.type) }}</label>
+  {% if not editable %}
+    <span>{{ value_label(f.name, f.value) }}</span>
+  {% elif f.kind == "choice" %}
+    <select id="{{ fid }}" name="{{ f.name }}">
+      {% if f.value is none %}<option value="" selected>— chọn —</option>{% endif %}
+      {% for opt in f.options %}
+      <option value="{{ opt }}" {% if opt == f.value %}selected{% endif %}>{{ value_label(f.name, opt) }}</option>
+      {% endfor %}
+    </select>
+  {% elif f.kind == "multi" %}
+    <span id="{{ fid }}">
+    {% for opt in f.options %}
+      <label class="inline"><input type="checkbox" name="{{ f.name }}" value="{{ opt }}" {% if f.value and opt in f.value %}checked{% endif %}> {{ value_label(f.name, opt) }}</label>
+    {% endfor %}
+    </span>
+  {% else %}
+    <input id="{{ fid }}" name="{{ f.name }}" inputmode="numeric" value="{{ f.value if f.value is not none else '' }}"
+           placeholder="{{ 'cần nhập lại' if f.blocking else '' }}">
+  {% endif %}
+  {% if f.evidence %}<small class="evidence">Chữ gốc: “{{ f.evidence }}”</small>{% endif %}
+  {% if f.ai_value is not none and f.ai_value != f.value %}<small class="muted">AI đề xuất: {{ value_label(f.name, f.ai_value) }}</small>{% endif %}
+  {% if f.blocking %}<small class="error">cần nhập</small>{% endif %}
+</div>

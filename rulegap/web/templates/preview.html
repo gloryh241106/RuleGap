@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Văn bản đã che{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Văn bản sẽ gửi tới AI</h1>
+  <p class="warning">{{ t.S1_1 }}</p>
+  <p class="warning">{{ t.S2 }}</p>
+  <p>Số điện thoại và dãy số dài trông như số tài khoản đã được thay bằng “[đã che]”. Bấm chuyển luật là đồng ý gửi văn bản này.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <pre class="source">{{ masked }}</pre>
+  <form method="post" action="/rulesets">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="text" value="{{ masked }}">
+    <button>Chuyển luật (1 lượt AI)</button>
+    <a href="/rulesets/new">Sửa lại văn bản</a>
+  </form>
+</section>
+{% endblock %}

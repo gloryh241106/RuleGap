@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Phiên bản {{ view.number }}{% endblock %}
+{% block content %}
+<section>
+  <h1>{{ view.title or "Bộ luật" }}</h1>
+  <p class="muted">
+    {% if view.is_sample %}Mẫu có sẵn · {% endif %}Phiên bản {{ view.number }} ({{ t.VERSION_ORIGINS[view.origin] }})
+    {% if view.versions|length > 1 %} · Các phiên bản:
+      {% for vid, num, origin in view.versions %}
+        {% if vid == view.version_id %}<strong>{{ num }}</strong>{% else %}<a href="/versions/{{ vid }}">{{ num }}</a>{% endif %}
+      {% endfor %}
+    {% endif %}
+  </p>
+</section>
+
+<section class="card">
+  <h2>Luật đã xác nhận</h2>
+  {% for rule in view.rules %}
+  <article class="rule-row">
+    <header><strong>{{ rule.code }}</strong> · {{ t.RULE_TYPES[rule.type] }}
+      {% if rule.label %}<span class="badge">{{ t.LABELS[rule.label] }}</span>{% endif %}
+      <span class="muted">nguồn: {{ t.RULE_ORIGINS[rule.origin] }}</span></header>
+    <blockquote>{{ rule.quote }}</blockquote>
+    <dl class="kv">
+      {% for name, value in rule.fields %}{% if value is not none %}
+      <dt>{{ field_label(name, rule.type) }}</dt><dd>{{ value_label(name, value) }}</dd>
+      {% endif %}{% endfor %}
+    </dl>
+  </article>
+  {% endfor %}
+  {% if view.can_write %}
+  <form method="post" action="/versions/{{ view.version_id }}/edit">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="secondary">Sửa lại bộ luật (tạo phiên bản mới)</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card" id="points">
+  <h2>Chỗ mơ hồ</h2>
+  {% if ai_notice %}<p class="notice">{{ ai_notice }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if view.can_write %}
+  <form method="post" action="/versions/{{ view.version_id }}/ambiguities" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="secondary">{{ "Tìm chỗ mơ hồ (danh mục + AI, 1 lượt AI)" if view.can_find_ai else "Tìm chỗ mơ hồ bằng danh mục" }}</button>
+  </form>
+  {% endif %}
+  {% if view.points %}
+  <form method="post" action="/versions/{{ view.version_id }}/selections">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <table>
+      <thead><tr><th>Luật</th><th>Điểm mơ hồ</th><th>Câu gốc</th><th>Cách hiểu được dò</th><th>Nguồn</th></tr></thead>
+      <tbody>
+      {% for p in view.points %}
+      <tr>
+        <td>{{ p.rule_code }}</td>
+        <td>{{ p.dimension }} {{ t.DIMENSIONS[p.dimension] }}</td>
+        <td>“{{ p.quote }}”{% if p.current_value is not none %}<br><small class="muted">Giá trị đang có: {{ value_label(p.field, p.current_value) }}</small>{% endif %}</td>
+        <td>
+          {% for r in p.interpretations %}
+          <label class="inline"><input type="checkbox" name="point-{{ p.id }}" value="{{ r }}" {% if r in p.selected %}checked{% endif %} {% if not view.can_write %}disabled{% endif %}> {{ value_label(p.field, r) }}</label>
+          {% endfor %}
+        </td>
+        <td>{{ p.sources|sources }}{% if "ai" in p.sources %} <span class="badge">AI đề xuất</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if view.can_write %}<button class="secondary">Lưu cách hiểu đã chọn</button>{% endif %}
+  </form>
+  {% else %}
+  <p class="muted">Không có chỗ mơ hồ nào: máy dò chạy một tổ hợp.</p>
+  {% endif %}
+  {% if view.out_of_model %}
+  <h3>Điểm mơ hồ chưa được mô hình hóa</h3>
+  <ul class="list">{% for quote, note in view.out_of_model %}<li>“{{ quote }}” <span class="badge">AI đề xuất</span> {{ note }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="card" id="run">
+  <h2>Chạy máy dò</h2>
+  <p>Số tổ hợp sẽ dò: <strong>{{ view.combo_total }}</strong>{% if view.combo_total > 64 %} ({{ t.F5_2.format(total=view.combo_total) }}){% endif %}</p>
+  <p class="notice small">{{ t.S7 }}</p>
+  {% set action = "/samples/" ~ view.ruleset_id ~ "/run" if view.is_sample else "/versions/" ~ view.version_id ~ "/runs" %}
+  <form method="post" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% set all_caps = view.all_capabilities %}{% set default_caps = view.default_capabilities %}
+    {% include "_caps.html" %}
+    {% if view.can_choose_config %}
+    <label>Cấu hình dò
+      <select name="scan_config"><option value="DEFAULT_D6">D6 mặc định</option><option value="SPIKE_50M">SPIKE_50M</option></select>
+    </label>
+    {% endif %}
+    <button>Chạy</button>
+  </form>
+  {% if view.runs %}
+  <h3>Các lần chạy</h3>
+  <ul class="list">
+    {% for r in view.runs %}
+    <li><a href="/runs/{{ r.id }}">Lần chạy #{{ r.id }}</a> · {{ r.config_name }} · tắt: {{ (t.CAPABILITIES.keys()|reject("in", r.capabilities)|join(", ")) or t.NONE }} · <span class="status">{{ r.status }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

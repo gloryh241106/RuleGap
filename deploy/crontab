@@ -1,0 +1,3 @@
+# Cài bằng: crontab deploy/crontab (thay DOMAIN bằng tên miền thật). Architecture 9.3.
+*/5 * * * * cd /opt/rulegap/deploy && { curl -fsS -m 10 -o /dev/null https://DOMAIN/health && echo "$(date -Is) OK" || { echo "$(date -Is) FAIL"; docker compose restart web && echo "$(date -Is) RESTART"; }; } >> /var/log/rulegap/health.log 2>&1
+0 3 * * * cd /opt/rulegap/deploy && docker compose exec -T web sqlite3 /data/rulegap.db ".backup /backup/rulegap-$(date +\%F).db" && find /opt/rulegap/backup -name 'rulegap-*.db' -mtime +6 -delete

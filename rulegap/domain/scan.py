@@ -9,8 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from rulegap.domain.resolver import resolve
 from rulegap.domain.schema import Combo, ComboItem, Dimension, RuleDoc
 from rulegap.engine.config import ScanConfig
+from rulegap.engine.replay import replay as engine_replay
+from rulegap.engine.search import search
+from rulegap.engine.simulate import JOURNEYS, simulate
 from rulegap.engine.types import (
     Capability,
     JourneyOutcome,
@@ -59,7 +63,10 @@ def scan_combo(
     rules là các luật đã xác nhận của một phiên bản (status confirmed), sau khi điền đủ
     trường (missing_fields rỗng).
     """
-    raise NotImplementedError
+    concrete = resolve(rules, combo)
+    found = search(concrete, capabilities, config)
+    journeys = tuple(simulate(concrete, j.number) for j in JOURNEYS)
+    return ComboOutcome(combo, found, journeys)
 
 
 def replay(
@@ -70,7 +77,7 @@ def replay(
     steps: Steps,
 ) -> tuple[StepDetail, ...]:
     """Phát lại một chuỗi bước đã lưu (F7.1) và ca hồi quy (F9.2)."""
-    raise NotImplementedError
+    return engine_replay(resolve(rules, combo), capabilities, config, steps)
 
 
 __all__ = ["ComboItem", "ComboOutcome", "Gap", "RunResult", "replay", "scan_combo"]

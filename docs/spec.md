@@ -1,6 +1,6 @@
 # RuleGap: Đặc tả
 
-- Phiên bản: 0.7. Ngày: 02/12/2026. Trạng thái: điểm đã quyết nằm trong các mục tương ứng; còn mở Q6, Q22, Q23 (mục 12). Dùng cho MoMo Tech Contest 2026, chủ đề chính An ninh mạng.
+- Phiên bản: 0.8. Ngày: 02/12/2026. Trạng thái: điểm đã quyết nằm trong các mục tương ứng; còn mở Q6, Q22, Q23, Q24 (mục 12). Dùng cho MoMo Tech Contest 2026, chủ đề chính An ninh mạng.
 - Tài liệu: spec.md (yêu cầu, tài liệu gốc), hld.md (thiết kế logic), architecture.md (công nghệ, triển khai), CONVENTION.md (quy ước mã, phân công). Khi lệch nhau, spec.md thắng; sửa spec trước. Lịch sử thay đổi xem git.
 - Quy ước mã: mỗi mục có mã (C, T, D, F, N, S, E, O, X, DoD, Q) để các tài liệu, issue, commit dẫn chiếu; yêu cầu con ghi dạng F2.1, N9.4; không đổi nghĩa mã đã dùng; bỏ mục thì ghi "đã bỏ", không xóa.
 - Chỗ chưa quyết mà phải tạm đặt thì ghi **(đề xuất, chờ duyệt)** và gom ở mục 12. Câu in nghiêng trong ngoặc kép là thông báo cho người dùng: giữ nghĩa; sửa câu chữ thì cập nhật tài liệu này.
@@ -462,8 +462,28 @@ Phân công hai người (Hoàng: lõi tính toán; Hùng: sản phẩm), bảng
 
 ## 12. Điểm chưa quyết
 
-Còn mở: Q6, Q22, Q23. Điểm đã quyết nằm trong các mục tương ứng ở trên.
+Còn mở: Q6, Q22, Q23, Q24. Điểm đã quyết nằm trong các mục tương ứng ở trên.
 
 - **Q6.** Đội chọn không hỏi BTC về chủ đề, rủi ro "không được coi là An ninh mạng" vẫn còn và đội chấp nhận. Cách giảm: trình bày gắn chiếm tài khoản và lỗ hổng nghiệp vụ (C4).
 - **Q22.** Danh sách tên tổ chức thật cho S1.2 (P1): lấy từ đâu, bao nhiêu tên.
 - **Q23.** Ví dụ 50 triệu: bảng chi tiết từng tổ hợp, xem mục 9.
+
+- **Q24.** Ngữ nghĩa máy dò mà mục 3 chưa nói, tạm đặt để làm máy dò bản đầu **(đề xuất, chờ duyệt)**:
+  - **Q24.1 DH và HM.** Đổi hạn mức thay số X hiệu lực của mọi luật HM bằng mức mới. Kẻ tấn công và khách chỉ đổi lên đúng `max_limit` của một luật DH. Có nhiều luật DH thì mỗi luật là một lựa chọn riêng. Đổi hạn mức chỉ là hành động hợp lệ khi làm đổi trạng thái (mức mới khác mức hiện tại và mức đang chờ).
+  - **Q24.2 Bước.** Mọi hành động trừ "chờ" tính một bước, kể cả đổi hạn mức, thêm thiết bị, đổi SIM.
+  - **Q24.3 Thứ tự cố định.** So từng bước theo khóa: loại hành động (chuyển tiền, kênh khác, đổi hạn mức, thêm thiết bị, đổi SIM), giờ, vị trí người nhận trong thứ tự chuẩn, kênh, số tiền giảm dần; hai chuỗi so theo thứ tự từ điển của dãy khóa.
+  - **Q24.4 CH người nhận mới.** Lần đầu chuyển tới một người nhận mới ghi giờ thêm người nhận đó (trạng thái riêng của người nhận). Luật CH kích hoạt bởi người nhận mới áp cho giao dịch tới người nhận đó trong `hours` giờ kể từ giờ thêm, kể cả giao dịch đầu.
+  - **Q24.5 Không có luật NQ.** Dùng CD2 (a).
+  - **Q24.6 CD2 (b) có nhiều HM người nhận mới.** X là số nhỏ nhất trong các HM áp cho người nhận mới. Không có HM nào như vậy thì (b) như (a).
+  - **Q24.7 Phạm vi và áp cho.** "Áp cho: người nhận mới" chỉ xét giao dịch mà người nhận là mới tại lúc chuyển, và chỉ cộng các khoản mới tại lúc chuyển. Phạm vi "mọi người nhận mới" với "áp cho: mọi người nhận" cộng mọi khoản ra.
+  - **Q24.8 Ngày lịch.** Kiểu cửa sổ ngày lịch bỏ qua độ dài cửa sổ.
+  - **Q24.9 Hạn hành trình.** Giao dịch làm được tại đúng giờ hạn là kịp hạn. Hạn "24:00 ngày 1" của hành trình 2 là giờ 23 (giờ cuối của ngày 1), để giữ nghĩa "cùng ngày lịch".
+  - **Q24.10 Năng lực của khách.** Khách có D5.1, D5.4 và qua được sinh trắc; khách dùng thiết bị quen (D5.3), trừ hành trình 5 tự thêm thiết bị.
+  - **Q24.11 Chỗ mơ hồ gây lỗ hổng.** Lấy tổ hợp đầu tiên (chỉ số nhỏ nhất) có mức mất bằng mức nền; chỗ mơ hồ gây ra một lỗ hổng là các phần tử của tổ hợp lỗ hổng có cách hiểu khác tổ hợp đó.
+  - **Q24.12 Thứ tự mã luật.** Theo số: R2 trước R10.
+  - **Q24.13 Người nhận có lịch sử.** NT của hành trình (3.8) coi như đã thêm trước lúc bắt đầu: không kích hoạt luật CH người nhận mới, kể cả khi NT còn là người nhận mới theo CD2 (b) đối với HM và XT.
+  - **Q24.14 Kênh ra khác là người nhận mới.** Luật XT điều kiện người nhận mới áp cả cho tiền ra kênh khác. Luật CH kích hoạt bởi người nhận mới với kênh áp dụng "mọi kênh ra" coi lần đầu dùng mỗi kênh là giờ thêm kênh đó (như Q24.4).
+  - **Q24.15 Nhiều luật NQ.** Người nhận chỉ quen khi quen theo mọi luật NQ.
+  - **Q24.16 Nhiều luật DH cùng mức.** Các luật DH có cùng `max_limit` gộp thành một lựa chọn, theo luật có hiệu lực sớm nhất.
+  - **Q24.17 Lần thử bị giữ.** Lần chuyển đầu tới người nhận mới bị luật CH giữ vẫn là một bước của chuỗi (ghi giờ thêm người nhận, không ra tiền); phát lại hiện bước đó với kết quả "chờ".
+  - **Q24.18 Đổi SIM trước khi thêm thiết bị.** Theo HLD 4.2, không có D5.3 thì hành động đầu tiên là thêm thiết bị, nên kẻ tấn công không đổi SIM được trước đó. Chờ duyệt: có cho đổi SIM trước khi thêm thiết bị không.

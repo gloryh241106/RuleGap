@@ -43,8 +43,10 @@ class _Job:
 
 
 def _process_pool(workers: int) -> Executor:
-    # forkserver: tiến trình web có luồng, fork trực tiếp dễ treo khóa.
-    return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("forkserver"))
+    # forkserver: tiến trình web có luồng, fork trực tiếp dễ treo khóa. Windows không có
+    # forkserver nên dùng spawn (cũng không fork).
+    method = "forkserver" if "forkserver" in multiprocessing.get_all_start_methods() else "spawn"
+    return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context(method))
 
 
 class Runner:

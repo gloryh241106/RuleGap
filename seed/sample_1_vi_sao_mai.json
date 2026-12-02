@@ -1,0 +1,111 @@
+{
+  "key": "sample-1",
+  "title": "Ví Sao Mai: hạn mức người nhận mới",
+  "description_vi": "Ví điện tử hư cấu giới hạn tiền chuyển tới người nhận mới nhưng cho khách tự nâng hạn mức. Văn bản không nói rõ hạn mức cộng dồn theo phạm vi nào, cửa sổ 24 giờ tính theo kiểu nào, hạn mức nâng có hiệu lực ngay hay chậm và thế nào là người nhận quen. Bản vá làm rõ cả bốn điểm.",
+  "source_text": "Ví Sao Mai giới hạn tiền gửi đi tới người nhận mới ở mức dưới 8 triệu đồng trong 24 giờ, kể cả tiền mua voucher, nạp thẻ và thanh toán hóa đơn. Khách hàng có thể tự nâng hạn mức giao dịch lên tới 200 triệu đồng trong ứng dụng, thay đổi có hiệu lực trong vòng 30 giờ. Người nhận quen là người đã từng nhận tiền từ khách hàng. Hạn mức người nhận mới không áp dụng cho người nhận quen.",
+  "rules": [
+    {
+      "code": "R1",
+      "type": "HM",
+      "quote": "Ví Sao Mai giới hạn tiền gửi đi tới người nhận mới ở mức dưới 8 triệu đồng trong 24 giờ, kể cả tiền mua voucher, nạp thẻ và thanh toán hóa đơn.",
+      "origin": "ai",
+      "status": "confirmed",
+      "amount": 8000000,
+      "comparison": "lt",
+      "scope": "unclear",
+      "window_hours": 24,
+      "window_kind": "unclear",
+      "channels": "all_out",
+      "applies_to": "new_recipients"
+    },
+    {
+      "code": "R2",
+      "type": "DH",
+      "quote": "Khách hàng có thể tự nâng hạn mức giao dịch lên tới 200 triệu đồng trong ứng dụng, thay đổi có hiệu lực trong vòng 30 giờ.",
+      "origin": "ai",
+      "status": "confirmed",
+      "max_limit": 200000000,
+      "mode": "unclear",
+      "delay_hours": 30
+    },
+    {
+      "code": "R3",
+      "type": "NQ",
+      "quote": "Người nhận quen là người đã từng nhận tiền từ khách hàng.",
+      "origin": "ai",
+      "status": "confirmed",
+      "known_def": "unclear"
+    }
+  ],
+  "patch": {
+    "sentence_vi": "Hạn mức dưới 8 triệu đồng cộng dồn cho mọi người nhận mới trong cửa sổ 24 giờ trượt; người nhận chỉ được coi là quen khi đã nhận một khoản từ 8 triệu đồng trở lên; hạn mức nâng thêm chỉ có hiệu lực sau 30 giờ.",
+    "targets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      23
+    ],
+    "changes": [
+      {
+        "op": "modify",
+        "rule": {
+          "code": "R1",
+          "type": "HM",
+          "quote": "Hạn mức dưới 8 triệu đồng cộng dồn cho mọi người nhận mới trong cửa sổ 24 giờ trượt; người nhận chỉ được coi là quen khi đã nhận một khoản từ 8 triệu đồng trở lên; hạn mức nâng thêm chỉ có hiệu lực sau 30 giờ.",
+          "origin": "patch",
+          "status": "confirmed",
+          "amount": 8000000,
+          "comparison": "lt",
+          "scope": "all_new",
+          "window_hours": 24,
+          "window_kind": "rolling",
+          "channels": "all_out",
+          "applies_to": "new_recipients"
+        }
+      },
+      {
+        "op": "modify",
+        "rule": {
+          "code": "R2",
+          "type": "DH",
+          "quote": "Hạn mức dưới 8 triệu đồng cộng dồn cho mọi người nhận mới trong cửa sổ 24 giờ trượt; người nhận chỉ được coi là quen khi đã nhận một khoản từ 8 triệu đồng trở lên; hạn mức nâng thêm chỉ có hiệu lực sau 30 giờ.",
+          "origin": "patch",
+          "status": "confirmed",
+          "max_limit": 200000000,
+          "mode": "delayed",
+          "delay_hours": 30
+        }
+      },
+      {
+        "op": "modify",
+        "rule": {
+          "code": "R3",
+          "type": "NQ",
+          "quote": "Hạn mức dưới 8 triệu đồng cộng dồn cho mọi người nhận mới trong cửa sổ 24 giờ trượt; người nhận chỉ được coi là quen khi đã nhận một khoản từ 8 triệu đồng trở lên; hạn mức nâng thêm chỉ có hiệu lực sau 30 giờ.",
+          "origin": "patch",
+          "status": "confirmed",
+          "known_def": "same_size"
+        }
+      }
+    ]
+  }
+}

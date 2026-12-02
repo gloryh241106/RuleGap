@@ -1,0 +1,79 @@
+{
+  "id": "sample_2",
+  "name_vi": "Ngân hàng số Hải Đăng: hạn mức theo ngày và khóa thiết bị mới",
+  "description_vi": "Chính sách của một ngân hàng số hư cấu: hạn mức 20 triệu đồng mỗi ngày cho mọi kênh tiền ra, một luật khóa giao dịch 24 giờ khi thêm thiết bị mới, và một luật xác thực lại bằng OTP và PIN từ 30 triệu đồng. Văn bản không nói rõ hạn mức cộng dồn theo phạm vi nào và \"một ngày\" là ngày lịch hay 24 giờ trượt.",
+  "ruleset": {
+    "source_text": "Ngân hàng số Hải Đăng áp dụng các quy định sau trên ứng dụng di động. Mỗi khách chỉ được chuyển tiền hoặc thanh toán (kể cả voucher, nạp thẻ, hóa đơn) tối đa 20 triệu đồng trong một ngày. Khi khách thêm thiết bị mới, ứng dụng khóa mọi giao dịch tiền ra trong 24 giờ. Giao dịch từ 30 triệu đồng trở lên phải xác thực lại bằng OTP và mã PIN. Các quy định này áp dụng cho mọi khách hàng cá nhân.",
+    "rules": [
+      {
+        "code": "R1",
+        "type": "HM",
+        "quote": "Mỗi khách chỉ được chuyển tiền hoặc thanh toán (kể cả voucher, nạp thẻ, hóa đơn) tối đa 20 triệu đồng trong một ngày.",
+        "amount": 20000000,
+        "comparison": "le",
+        "scope": "unclear",
+        "window_hours": 24,
+        "window_kind": "unclear",
+        "channels": "all_out",
+        "applies_to": "all_recipients",
+        "origin": "ai",
+        "status": "confirmed"
+      },
+      {
+        "code": "R2",
+        "type": "CH",
+        "quote": "Khi khách thêm thiết bị mới, ứng dụng khóa mọi giao dịch tiền ra trong 24 giờ.",
+        "trigger": "add_device",
+        "hours": 24,
+        "mode": "block",
+        "channels": "all_out",
+        "origin": "ai",
+        "status": "confirmed"
+      },
+      {
+        "code": "R3",
+        "type": "XT",
+        "quote": "Giao dịch từ 30 triệu đồng trở lên phải xác thực lại bằng OTP và mã PIN.",
+        "condition": "threshold",
+        "threshold": 30000000,
+        "methods": [
+          "otp",
+          "pin"
+        ],
+        "origin": "ai",
+        "status": "confirmed"
+      }
+    ]
+  },
+  "patch": {
+    "sentence_vi": "Tổng tiền ra của mỗi khách cộng dồn mọi người nhận, không quá 15 triệu đồng trong 24 giờ trượt.",
+    "changes": [
+      {
+        "code": "R1",
+        "type": "HM",
+        "quote": "Tổng tiền ra của mỗi khách cộng dồn mọi người nhận, không quá 15 triệu đồng trong 24 giờ trượt.",
+        "amount": 15000000,
+        "comparison": "le",
+        "scope": "all_new",
+        "window_hours": 24,
+        "window_kind": "rolling",
+        "channels": "all_out",
+        "applies_to": "all_recipients",
+        "origin": "patch",
+        "status": "confirmed"
+      }
+    ],
+    "targets": [
+      {
+        "rule_code": "R1",
+        "dimension": "CD1",
+        "reading": "per_tx"
+      },
+      {
+        "rule_code": "R1",
+        "dimension": "CD5",
+        "reading": "calendar"
+      }
+    ]
+  }
+}

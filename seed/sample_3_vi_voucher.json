@@ -1,0 +1,85 @@
+{
+  "id": "sample_3",
+  "name_vi": "Ví Sen Việt: kênh voucher",
+  "description_vi": "Ví hư cấu có hạn mức cho người nhận mới. Văn bản không nói hạn mức có áp cho kênh voucher hay không và tính theo cửa sổ trượt hay ngày lịch; các điểm còn lại đã rõ. Bản vá chỉ sửa luật hạn mức: áp cho mọi kênh ra và dùng cửa sổ trượt.",
+  "ruleset": {
+    "source_text": "Ví Sen Việt yêu cầu tổng tiền chuyển cho những người nhận mới phải dưới 6 triệu đồng trong 24 giờ. Khách có thể nâng hạn mức lên tối đa 100 triệu đồng khi cần, và hạn mức mới có hiệu lực sau 24 giờ. Sau khi đổi hạn mức, trong 12 giờ mỗi giao dịch chỉ được tối đa 5 triệu đồng. Người nhận chỉ được coi là quen khi đã nhận một khoản từ 6 triệu đồng trở lên. Các quy định này nhằm giữ an toàn cho tiền trong ví.",
+    "rules": [
+      {
+        "code": "R1",
+        "type": "HM",
+        "quote": "Ví Sen Việt yêu cầu tổng tiền chuyển cho những người nhận mới phải dưới 6 triệu đồng trong 24 giờ.",
+        "origin": "ai",
+        "status": "confirmed",
+        "amount": 6000000,
+        "comparison": "lt",
+        "scope": "all_new",
+        "window_hours": 24,
+        "window_kind": "unclear",
+        "channels": "unclear",
+        "applies_to": "new_recipients"
+      },
+      {
+        "code": "R2",
+        "type": "DH",
+        "quote": "Khách có thể nâng hạn mức lên tối đa 100 triệu đồng khi cần, và hạn mức mới có hiệu lực sau 24 giờ.",
+        "origin": "ai",
+        "status": "confirmed",
+        "max_limit": 100000000,
+        "mode": "delayed",
+        "delay_hours": 24
+      },
+      {
+        "code": "R3",
+        "type": "CH",
+        "quote": "Sau khi đổi hạn mức, trong 12 giờ mỗi giao dịch chỉ được tối đa 5 triệu đồng.",
+        "origin": "ai",
+        "status": "confirmed",
+        "trigger": "limit_change",
+        "hours": 12,
+        "mode": "cap",
+        "cap": 5000000,
+        "channels": "all_out"
+      },
+      {
+        "code": "R4",
+        "type": "NQ",
+        "quote": "Người nhận chỉ được coi là quen khi đã nhận một khoản từ 6 triệu đồng trở lên.",
+        "origin": "ai",
+        "status": "confirmed",
+        "known_def": "same_size"
+      }
+    ]
+  },
+  "patch": {
+    "sentence_vi": "Hạn mức dưới 6 triệu đồng trong 24 giờ áp cho mọi kênh tiền ra, kể cả voucher, và tính theo cửa sổ trượt.",
+    "changes": [
+      {
+        "code": "R1",
+        "type": "HM",
+        "quote": "Hạn mức dưới 6 triệu đồng trong 24 giờ áp cho mọi kênh tiền ra, kể cả voucher, và tính theo cửa sổ trượt.",
+        "origin": "patch",
+        "status": "confirmed",
+        "amount": 6000000,
+        "comparison": "lt",
+        "scope": "all_new",
+        "window_hours": 24,
+        "window_kind": "rolling",
+        "channels": "all_out",
+        "applies_to": "new_recipients"
+      }
+    ],
+    "targets": [
+      {
+        "rule_code": "R1",
+        "dimension": "CD4",
+        "reading": "transfer_only"
+      },
+      {
+        "rule_code": "R1",
+        "dimension": "CD5",
+        "reading": "calendar"
+      }
+    ]
+  }
+}

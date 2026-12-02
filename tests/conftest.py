@@ -16,3 +16,13 @@ def db(tmp_path):
     database.create_all()
     yield database
     database.dispose()
+
+
+@pytest.fixture
+def fake_ai():
+    """Nhà cung cấp AI giả chạy trên cổng ngẫu nhiên (architecture 12)."""
+    from tests.fakes.ai_server import FakeAiServer
+
+    server = FakeAiServer().start()
+    yield server
+    server.stop()

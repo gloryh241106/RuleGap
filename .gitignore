@@ -7,3 +7,6 @@ __pycache__/
 *.db
 *.db-wal
 *.db-shm
+
+# Tài liệu nộp bài: gửi qua Form, không đưa lên GitHub
+docs/nop_bai/

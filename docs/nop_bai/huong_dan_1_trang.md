@@ -4,7 +4,7 @@
 **RuleGap** tìm lỗ hổng logic nghiệp vụ trong luật bảo vệ chuyển tiền. Máy dò mô hình hóa kẻ tấn công đã chiếm tài khoản, rồi tìm chuỗi bước rút nhiều tiền nhất. AI đọc luật, chỉ ra chỗ mơ hồ và đề xuất vá; máy dò (không dùng AI) tính số tiền mất.
 **Dành cho:** nhân viên sản phẩm, rủi ro, an ninh của ví điện tử, ngân hàng số.
 
-- **Link:** [[LINK — Hùng điền]]
+- **Link:** https://rulegap-team.duckdns.org
 - **Tài khoản chung:** [[TÀI KHOẢN/MẬT KHẨU — Hùng điền]]
 
 ## Thử trong 2 phút (không đăng nhập, không gọi AI)

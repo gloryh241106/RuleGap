@@ -8,7 +8,7 @@ Quy tắc: không thương hiệu thật, không MoMo, tổ chức trong ví d�
 | Tiêu chí | Slide phục vụ | Ý chính cần thể hiện |
 |---|---|---|
 | Sáng tạo | 2, 4, 5, 8, 9 | Cách tiếp cận khác: kiểm tra luật viết bằng lời như kiểm tra bảo mật phần mềm; AI chỉ ra chỗ mơ hồ, máy dò tất định tìm chuỗi bước tệ nhất; so sánh với chat AI và mã hóa tay |
-| Chất lượng và mức hoàn thiện | 1, 5, 6, 7, 8, 9 | Dùng được trực tuyến; 3 mẫu có trước/sau vá; 745 kiểm thử; cắt nhánh không đổi kết quả so với dò vét cạn (16 bộ luật ngẫu nhiên thu nhỏ); kết quả đo kể cả khi xấu; nói rõ giới hạn |
+| Chất lượng và mức hoàn thiện | 1, 5, 6, 7, 8, 9 | Dùng được trực tuyến; 3 mẫu có trước/sau vá; 1.095 kiểm thử; cắt nhánh không đổi kết quả so với dò vét cạn (16 bộ luật ngẫu nhiên thu nhỏ); kết quả đo kể cả khi xấu; nói rõ giới hạn |
 | Tiềm năng tác động | 3, 6, 7, 10 | Đối tượng dùng; chặn nhầm khách thật được đo (đánh đổi); mở rộng loại luật và cách dùng; lộ trình |
 | Yêu cầu đề (nêu vấn đề, giải pháp, đối tượng) | 2, 3, 4 | Vấn đề ở slide 2, đối tượng ở slide 3, giải pháp ở slide 4 |
 
@@ -25,7 +25,7 @@ Chủ đề dự thi: An ninh mạng. Trình bày bằng ngôn ngữ phát hiệ
 - AI đọc luật; máy dò tính số tiền mất. Người xác nhận.
 - Chủ đề dự thi: An ninh mạng.
 
-**Hình/biểu đồ:** Tên sản phẩm lớn, một câu mô tả, [[LOGO — Hùng]], mã QR tới link demo [[LINK]]. Dòng nhỏ: tên đội, tên cuộc thi.
+**Hình/biểu đồ:** Tên sản phẩm lớn, một câu mô tả, [[LOGO — Hùng]], link demo https://rulegap-team.duckdns.org. Dòng nhỏ: tên đội, tên cuộc thi.
 
 **Lời nói:** "RuleGap tìm kẽ hở trong luật chuyển tiền của ví và ngân hàng. Chúng tôi coi luật viết bằng lời như một hệ thống có thể bị khai thác, và kiểm tra nó như kiểm tra một lỗ hổng bảo mật."
 
@@ -156,12 +156,12 @@ Chú thích nhỏ: A: một tổ hợp mất 50.000.000 đ, 6 hành trình đề
 **Tiêu đề:** AI đề xuất, máy dò tính, người quyết định
 
 - Máy dò không dùng AI; cùng đầu vào cho đúng cùng kết quả.
-- 745 kiểm thử tự động đều qua (tại thời điểm nộp).
+- 1.095 kiểm thử tự động đều qua (tại thời điểm nộp).
 - Cắt nhánh không đổi kết quả so với dò vét cạn (16 bộ luật ngẫu nhiên thu nhỏ; kiểm thử trong `tests/engine/test_search.py`).
 - Cận cắt nhánh có phác thảo chứng minh trong mã (chú thích `_Bound`, `rulegap/engine/search.py`).
 - AI chỉ đọc số có sẵn; mọi số tiền do máy tính; người xác nhận từng luật.
 
-**Hình/biểu đồ:** Sơ đồ ba lớp: AI (đề xuất, có nhãn "AI đề xuất") → Người (xác nhận) → Máy dò tất định (tính tiền). Bên cạnh: ô số "745 kiểm thử (tại thời điểm nộp)", ô "cắt nhánh không đổi kết quả so với dò vét cạn (16 bộ luật thu nhỏ)". Ghi chú: "Báo cáo luôn có phần chưa kiểm."
+**Hình/biểu đồ:** Sơ đồ ba lớp: AI (đề xuất, có nhãn "AI đề xuất") → Người (xác nhận) → Máy dò tất định (tính tiền). Bên cạnh: ô số "1.095 kiểm thử (tại thời điểm nộp)", ô "cắt nhánh không đổi kết quả so với dò vét cạn (16 bộ luật thu nhỏ)". Ghi chú: "Báo cáo luôn có phần chưa kiểm."
 
 **Lời nói:** "Giám khảo có thể hỏi: AI sai thì sao. AI không quyết định số tiền hay kết luận. Số tiền do máy dò tất định tính, và đã được so với dò vét cạn trên các bộ luật nhỏ: cắt nhánh không đổi kết quả."
 
@@ -198,9 +198,9 @@ Chú thích nhỏ: A: một tổ hợp mất 50.000.000 đ, 6 hành trình đề
 - Chạy lại không tốn lượt AI (máy dò tất định); một mẫu chạy trong vài giây (ví dụ 50 triệu khoảng 1 giây, Ví Sao Mai khoảng 7 giây, đo trên máy phát triển), đủ để kiểm tra trước mỗi lần phát hành luật.
 - Cùng cách làm áp dụng cho mọi chính sách tiền ra viết bằng văn bản: ví, ngân hàng số, kênh tiền ra khác.
 - Kế hoạch (chưa làm): kiểm thử hồi quy (F9), xuất báo cáo (F10.5), đối chiếu nhiều tài liệu nói trái nhau (E5).
-- Dùng thử ngay: [[LINK]] (tài khoản dùng thử trong hướng dẫn 1 trang).
+- Dùng thử ngay: https://rulegap-team.duckdns.org (tài khoản dùng thử trong hướng dẫn 1 trang).
 
-**Hình/biểu đồ:** Dòng thời gian 3 mốc: Hiện tại (3 mẫu, dán luật riêng); Tiếp theo (hồi quy, xuất báo cáo, thêm loại luật); Xa hơn (đối chiếu nhiều tài liệu). Mã QR tới [[LINK]]. Đánh dấu rõ mốc nào đã làm, mốc nào là kế hoạch.
+**Hình/biểu đồ:** Dòng thời gian 3 mốc: Hiện tại (3 mẫu, dán luật riêng); Tiếp theo (hồi quy, xuất báo cáo, thêm loại luật); Xa hơn (đối chiếu nhiều tài liệu). Link https://rulegap-team.duckdns.org. Đánh dấu rõ mốc nào đã làm, mốc nào là kế hoạch.
 
 **Lời nói:** "Mục tiêu là mỗi lần đội rủi ro sửa luật, họ chạy RuleGap trước khi phát hành. Mời giám khảo mở link và dán luật của chính mình, tổ chức hư cấu."
 
@@ -214,10 +214,10 @@ Hùng kiểm trên bản chạy thật các mô tả giao diện (đăng nhập,
 |---|---|---|---|
 | [[LOGO — Hùng]] | slide_noi_dung.md, slide 1 | Hùng | chưa có |
 | Tên đội, tên cuộc thi (dòng nhỏ; placeholder) | slide_noi_dung.md, slide 1 | Hùng | chưa có |
-| [[LINK]] và mã QR | slide_noi_dung.md, slide 1 và slide 10 (2 chỗ) | Hùng | chưa có |
+| [[LINK]] và mã QR | slide_noi_dung.md, slide 1 và slide 10 (2 chỗ) | Hùng | link đã có (https://rulegap-team.duckdns.org); mã QR chưa có |
 | Ảnh phát lại chuỗi 50 triệu | slide_noi_dung.md, slide 5 | Hùng | chưa chụp |
 | [[ẢNH GIAO DIỆN]] báo cáo trước/sau | slide_noi_dung.md, slide 7 | Hùng | chưa chụp |
 | Số đo E (bảng cách 1, 2, 3) | slide_noi_dung.md, slide 9 | Hùng | chờ đo; nếu chưa xong dùng dòng "Chưa đo xong tại thời điểm nộp" |
 | Link, tài khoản chung, liên hệ đội | huong_dan_1_trang.md, dòng 6, 7, 28 | Hùng | chưa có |
-| 745 kiểm thử; "khoảng 1 giây"; "khoảng 7 giây" | slide_noi_dung.md, slide 5, 8, 10 | Hoàng | kiểm lại đúng ngày nộp |
+| 1.095 kiểm thử; "khoảng 1 giây"; "khoảng 7 giây" | slide_noi_dung.md, slide 5, 8, 10 | Hoàng | kiểm lại đúng ngày nộp |
 | Tài liệu chứng minh cắt nhánh và kiểm thử dò vét cạn có trong repo | slide_noi_dung.md, slide 8 | Hoàng | chờ xác nhận |
